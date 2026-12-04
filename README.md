@@ -6,7 +6,7 @@ GeoHi can be self-hosted. Application records are stored in the PostgreSQL datab
 
 [Website](https://geohi.ai) 
 
-*[English](README.md) ∙ [简体中文](README_zh.md)
+[English](README.md) ∙ [简体中文](README_zh.md)
 
 ## What GeoHi does
 

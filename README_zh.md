@@ -4,7 +4,9 @@
 
 GeoHi 是一个轻量、可自托管的**生成式引擎优化（GEO）**与 AI 搜索可见度平台。你可以查看 AI 回答是否提到你的品牌、引用了哪些来源，以及竞品在相同问题下的表现。
 
-[官网](https://geohi.ai) · [English](#geohi)
+[官网](https://geohi.ai) 
+
+[English](README.md) ∙ [简体中文](README_zh.md)
 
 GeoHi 支持自托管。应用记录保存在你配置的 PostgreSQL 数据库中，采集请求只会发送到你启用的 AI 服务商和相关服务。
 

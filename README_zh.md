@@ -10,6 +10,14 @@ GeoHi 是一个轻量、可自托管的**生成式引擎优化（GEO）**与 AI 
 
 GeoHi 支持自托管。应用记录保存在你配置的 PostgreSQL 数据库中，采集请求只会发送到你启用的 AI 服务商和相关服务。
 
+## GeoHi 示例图
+
+<img width="3022" height="1480" alt="image" src="https://github.com/user-attachments/assets/e9a54be9-ab31-4d6e-be01-9e6788b065be" />
+
+<img width="3020" height="1234" alt="image" src="https://github.com/user-attachments/assets/ce2ba347-4468-4618-addb-03c2a02aa7cd" />
+
+<img width="2512" height="1510" alt="image" src="https://github.com/user-attachments/assets/0c9a9d0f-1367-446d-89f7-d5a9ce70d700" />
+
 ### 主要能力
 
 - 按客户问题和指定 AI 服务商追踪品牌提及

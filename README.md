@@ -8,6 +8,14 @@ GeoHi can be self-hosted. Application records are stored in the PostgreSQL datab
 
 [English](README.md) ∙ [简体中文](README_zh.md)
 
+## GeoHi images
+
+<img width="3016" height="1510" alt="image" src="https://github.com/user-attachments/assets/b64da40f-1167-4f34-be67-bc3ccfcae7e6" />
+
+<img width="3012" height="1220" alt="image" src="https://github.com/user-attachments/assets/8f4bb70a-3498-49b5-baa9-923bf5cacba9" />
+
+<img width="2514" height="1528" alt="image" src="https://github.com/user-attachments/assets/ba376eed-3c7e-4623-9ede-0a3f31a90e1c" />
+
 ## What GeoHi does
 
 - Track brand mentions across customer questions and selected AI providers

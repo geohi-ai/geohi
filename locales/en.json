@@ -228,7 +228,8 @@
     "email": "Email",
     "discord": "Discord",
     "telegram": "Telegram",
-    "github": "GitHub"
+    "github": "GitHub",
+    "x": "X"
   },
   "privacyPage": {
     "eyebrow": "Privacy",

@@ -228,7 +228,8 @@
     "email": "邮箱",
     "discord": "Discord",
     "telegram": "Telegram",
-    "github": "GitHub"
+    "github": "GitHub",
+    "x": "X"
   },
   "privacyPage": {
     "eyebrow": "隐私",

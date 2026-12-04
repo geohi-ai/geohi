@@ -60,7 +60,8 @@ export default defineNuxtConfig({
       socialLinks: {
         discord: process.env.NUXT_PUBLIC_DISCORD_URL || 'https://discord.gg/geohi',
         telegram: process.env.NUXT_PUBLIC_TELEGRAM_URL || 'https://t.me/geohi',
-        github: process.env.NUXT_PUBLIC_GITHUB_URL || 'https://github.com/geohi-ai/geohi'
+        github: process.env.NUXT_PUBLIC_GITHUB_URL || 'https://github.com/geohi-ai/geohi',
+        x: process.env.NUXT_PUBLIC_X_URL || 'https://x.com/geohi_ai'
       },
       allowSignup
     }

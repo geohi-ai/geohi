@@ -6,7 +6,8 @@ const config = useRuntimeConfig()
 const socialLinks = [
   { key: 'discord', icon: MessageCircle, url: config.public.socialLinks.discord },
   { key: 'telegram', icon: Send, url: config.public.socialLinks.telegram },
-  { key: 'github', icon: Github, url: config.public.socialLinks.github }
+  { key: 'github', icon: Github, url: config.public.socialLinks.github },
+  { key: 'x', icon: null, url: config.public.socialLinks.x }
 ]
 usePageSeo(() => ({
   title: `${t('contact.title')} | GeoHi`,
@@ -51,7 +52,8 @@ usePageSeo(() => ({
             rel="noopener noreferrer"
             class="group flex items-center gap-3 rounded-xl border border-[#e5e6e1] px-4 py-3 transition-colors hover:border-[#9bb59a] hover:bg-[#f5f8f2]"
           >
-            <component :is="social.icon" class="h-5 w-5 text-[#1f5c4d]" aria-hidden="true" />
+            <component v-if="social.icon" :is="social.icon" class="h-5 w-5 text-[#1f5c4d]" aria-hidden="true" />
+            <span v-else class="w-5 text-center text-sm font-bold text-[#1f5c4d]" aria-hidden="true">X</span>
             <span class="font-semibold text-[#17201f]">{{ $t(`contact.${social.key}`) }}</span>
             <span class="ml-auto text-[#568167] transition-transform group-hover:translate-x-0.5" aria-hidden="true">↗</span>
           </a>

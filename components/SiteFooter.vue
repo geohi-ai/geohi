@@ -7,7 +7,8 @@ const socialLinks = [
   { key: 'email', icon: Mail, url: `mailto:${config.public.contactEmail}` },
   { key: 'discord', icon: MessageCircle, url: config.public.socialLinks.discord },
   { key: 'telegram', icon: Send, url: config.public.socialLinks.telegram },
-  { key: 'github', icon: Github, url: config.public.socialLinks.github }
+  { key: 'github', icon: Github, url: config.public.socialLinks.github },
+  { key: 'x', icon: null, url: config.public.socialLinks.x }
 ]
 
 const currentYear = new Date().getFullYear()
@@ -35,7 +36,8 @@ const currentYear = new Date().getFullYear()
           class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#dfe4dc] text-[#568167] transition-colors hover:border-[#1f5c4d] hover:bg-[#edf4e8] hover:text-[#1f5c4d]"
           :aria-label="$t(`contact.${social.key}`)"
         >
-          <component :is="social.icon" class="h-4 w-4" aria-hidden="true" />
+          <component v-if="social.icon" :is="social.icon" class="h-4 w-4" aria-hidden="true" />
+          <span v-else class="text-sm font-bold leading-none" aria-hidden="true">X</span>
         </a>
       </nav>
     </div>

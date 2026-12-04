@@ -66,18 +66,14 @@ and score from those domain-qualified runs.
 
 The authenticated insight endpoint is `GET /api/brands/:id/insights`. It
 returns perception metrics, answer claims, entity facts, latest competitor
-profiles, source profiles, and recent runs for the selected brand. The
-per-capture comparison view uses `GET /api/brands/:id/competitor-comparison`
-to compare brand mentions and competitor observations from the same capture.
+profiles, source profiles, and recent runs for the selected brand.
 
 ## Triggering a collection run
 
 The dashboard can actively start an asynchronous collection through the
-authenticated Nuxt proxy `POST /api/brands/:id/collect`. The proxy checks the
-signed-in user's brand access, then calls the private `geohi-data` endpoint
-configured by `GEOHI_DATA_URL`, `GEOHI_SERVICE_TOKEN`, and
-`GEOHI_DATA_TRIGGER_PATH` (default:
-`/v1/brands/{brandId}/collect`). A typical request body is:
+authenticated Nuxt endpoint `POST /api/brands/:id/collect`. The server checks
+the signed-in user's brand access and runs the configured providers internally.
+A typical request body is:
 
 ```json
 { "promptIds": ["prompt-id"], "providers": ["chatgpt", "perplexity"], "mode": "full" }
@@ -88,12 +84,10 @@ Only prompts currently in the brand's tracking queue can be collected. If
 dashboard sends only the prompts checked for that run.
 
 `providers` is required and should contain only the channels selected by the
-user. The dashboard lists channel IDs from `GET /v1/providers`; an empty or
-invalid selection is rejected. `geohi-data` returns a queued job identifier and
-later calls the ingest endpoint above with the analyzed observations. Successful
-ingestion creates a notification for brand owners. The collection service
-can include a non-empty `memberId` containing a brand ownership ID to
-notify that member only. An empty or omitted ID notifies all brand owners.
+user. The dashboard lists channel IDs from `GET /api/providers`; an empty or
+invalid selection is rejected. The server returns a queued job identifier and
+writes analyzed observations to the existing database. Successful ingestion
+creates a notification for brand owners.
 The dashboard
 notification bell refreshes its list periodically. Its detail page links to the
 exact model runs and visibility snapshots included in that ingestion, after
@@ -102,16 +96,9 @@ latest answers on Overview and the recent run list under Model results, includin
 provider, model, prompt, answer, and the stored mention flag. Collections started
 from the dashboard are polled until completion, then brand data is reloaded.
 
-The supported channel IDs include `deepseek` (DeepSeek) and `doubao` (ByteDance
-Doubao), alongside the existing channels. Both require the matching adapters
-in geohi-data; the dashboard discovers them through `GET /v1/providers`.
-Configure `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` / `DEEPSEEK_ENDPOINT` and
-`DOUBAO_API_KEY` / `DOUBAO_MODEL` / `DOUBAO_ENDPOINT` in geohi-data, with
-`MOCK_PROVIDERS=false`, then restart its API and worker. Doubao uses a Volcengine
-Ark API key and a model ID available to the account or an `ep-...` inference
-endpoint ID. Provider keys must stay in the data service, never in public Nuxt
-configuration. These adapters use chat completions without web-search tools;
-the existing domain-qualified citation rule still determines brand mentions.
+For live collection, set `MOCK_PROVIDERS=false` in the Nuxt server environment
+and configure the provider credentials listed in `.env.example`. DeepSeek and
+Doubao use separate credentials for search and model calls.
 
 ## Prompt suggestions
 
@@ -142,47 +129,6 @@ return additional site-specific opportunities. Set
 `GEOHI_DATA_PROMPT_SUPPLEMENT_PATH` to a dedicated geohi-data endpoint if needed;
 it defaults to `GEOHI_DATA_PROMPT_SUGGESTIONS_PATH`. Suggestions are shown for
 review and selected prompts are saved to the library as untracked prompts.
-
-## Competitor monitoring
-
-The dashboard proxies competitor monitoring requests to geohi-data at the path
-configured by `GEOHI_DATA_COMPETITOR_MONITOR_PATH` (default:
-`/v1/brands/{brandId}/competitor-monitor`). `GET` returns registered
-websites and their latest analysis. `POST` submits the full website list for
-geohi-data to persist, with optional `analyzeWebsites` selecting only the URLs
-to analyze. Existing results are preserved; without explicit targets, only URLs
-without results are analyzed. An empty target list saves removals without
-analysis. This requires the incremental-analysis version of geohi-data. The
-front end does not crawl websites or
-call model providers. The proxy checks the GET response header
-`X-Competitor-Monitor-Incremental: 1` before submitting explicit targets, so an
-older data service cannot silently trigger a full reanalysis. The request body is:
-
-```json
-{ "brandId": "brand-id", "websites": ["https://example.com", "https://another.example"], "analyzeWebsites": ["https://another.example"] }
-```
-
-Both methods use the service `X-Api-Key` between servers. The authenticated
-front-end proxy enforces brand membership. Responses use this shape:
-
-```json
-{
-  "websites": ["https://example.com"],
-  "analyzedAt": "2026-10-28T08:00:00Z",
-  "competitors": [{
-    "name": "Example",
-    "url": "https://example.com",
-    "mentionRate": 42,
-    "analyzedAt": "2026-10-28T08:00:00Z",
-    "prompts": ["What are alternatives to Example?"],
-    "keywords": ["workflow automation"]
-  }]
-}
-```
-
-`mentionRate` is a percentage from 0 to 100. geohi-data owns persistence,
-crawling, model analysis, and rate calculation. GeoHi displays the returned
-analysis and allows up to 20 website URLs per brand.
 
 ## Content optimization drafts
 

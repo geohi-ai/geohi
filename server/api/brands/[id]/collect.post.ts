@@ -6,6 +6,7 @@ import { requireBrandAccess } from '../../../utils/brand-access'
 import { prompt } from '../../../db/schema'
 import { collectionProviderIds } from '../../../../shared/utils/providers'
 import { requireAllowedChannels } from '../../../utils/channel-access'
+import { startCollection } from '../../../utils/internal-collection'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -28,18 +29,6 @@ export default defineEventHandler(async (event) => {
   const invalid = promptIds.some((id) => !allowed.has(id))
   if (invalid) throw createError({ statusCode: 400, statusMessage: 'One or more prompts are not currently tracked' })
 
-  const config = useRuntimeConfig()
-  const baseUrl = String(config.geoDataUrl || '').replace(/\/$/, '')
-  const path = String(config.geoDataTriggerPath || '/v1/brands/{brandId}/collect').replace('{brandId}', encodeURIComponent(brandId))
-  if (!baseUrl || !config.serviceToken) throw createError({ statusCode: 503, statusMessage: 'geohi-data trigger is not configured' })
-  try {
-    const result = await $fetch<any>(`${baseUrl}${path}`, {
-      method: 'POST',
-      headers: { 'x-api-key': String(config.serviceToken) },
-      body: { brandId, promptIds, providers, mode: body?.mode || 'full' }
-    })
-    return { success: true, brandId, ...result }
-  } catch (error: any) {
-    throw createError({ statusCode: error?.response?.status || 502, statusMessage: error?.data?.message || error?.data?.statusMessage || 'Unable to trigger geohi-data collection' })
-  }
+  const job = startCollection(brandId, providers as any, promptIds)
+  return { success: true, brandId, id: job.id, jobId: job.id, status: job.status, providers }
 })

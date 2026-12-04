@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev --dotenv .env.dev",
+    "dev": "nuxt dev --no-fork --dotenv .env.dev",
     "schema:export": "node scripts/export-data-schema.mjs",
     "build": "nuxt build",
     "preview": "nuxt preview",

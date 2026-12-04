@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, ArrowLeftRight, BarChart3, CalendarClock, Check, ChevronDown, ChevronRight, Clipboard, Copy, Download, ExternalLink, FilePenLine, FileText, FolderKanban, Github, Globe2, Home, KeyRound, LayoutDashboard, LogOut, MailPlus, MessageCircle, MessageSquareText, Pencil, Plus, RefreshCw, Search, Send, Settings, ShieldCheck, Sparkles, Target, Trash2, Users, X } from 'lucide-vue-next'
+import { Activity, BarChart3, CalendarClock, Check, ChevronDown, ChevronRight, Clipboard, Copy, Download, ExternalLink, FilePenLine, FileText, FolderKanban, Github, Globe2, Home, KeyRound, LayoutDashboard, LogOut, MailPlus, MessageCircle, MessageSquareText, Pencil, Plus, RefreshCw, Search, Send, Settings, ShieldCheck, Sparkles, Target, Trash2, Users, X } from 'lucide-vue-next'
 import NotificationBell from '~/components/NotificationBell.vue'
 import geohiIcon from '~/assets/img/geohi-icon.png'
 import { collectionProviderLabels } from '~/shared/utils/providers'
@@ -7,8 +7,8 @@ const { t, locale } = useI18n()
 usePageSeo(() => ({ title: `${t('common.openDashboard')} | GeoHi`, description: t('ui.track_the_questions_changes_and_sources_that_shape_ai_answers'), indexable: false }))
 const localePath = useLocalePath()
 const route = useRoute()
-type Tab = 'overview' | 'results' | 'prompts' | 'llms' | 'geo-check' | 'competitors' | 'content' | 'automation' | 'users' | 'activation-codes' | 'admin'
-const auth = useAuthClient(); const focusNotificationId = ref(String(route.query.notificationId || '')); const tab = ref<Tab>(focusNotificationId.value || route.query.tab === 'results' ? 'results' : route.query.tab === 'competitors' ? 'competitors' : route.query.tab === 'automation' ? 'automation' : route.query.tab === 'activation-codes' ? 'activation-codes' : 'overview'); const loading = ref(true); const error = ref(''); const saving = ref(false); const savingPromptId = ref(''); const brandId = ref('')
+type Tab = 'overview' | 'results' | 'prompts' | 'llms' | 'geo-check' | 'content' | 'automation' | 'users' | 'activation-codes' | 'admin'
+const auth = useAuthClient(); const focusNotificationId = ref(String(route.query.notificationId || '')); const tab = ref<Tab>(focusNotificationId.value || route.query.tab === 'results' ? 'results' : route.query.tab === 'automation' ? 'automation' : route.query.tab === 'activation-codes' ? 'activation-codes' : 'overview'); const loading = ref(true); const error = ref(''); const saving = ref(false); const savingPromptId = ref(''); const brandId = ref('')
 const config = useRuntimeConfig()
 const socialLinks = [
   { key: 'discord', icon: MessageCircle, url: config.public.socialLinks.discord },
@@ -69,8 +69,6 @@ const visibilityPeriod = ref<'day' | 'week' | 'month'>('day')
 const visibilityPeriods = ['day', 'week', 'month'] as const
 const llmsForm = reactive({ url: '', type: 'saas' }); const llmsContent = ref(''); const llmsLoading = ref(false); const llmsError = ref(''); const copied = ref(false); const collecting = ref(false); const collectError = ref(''); const collectSuccess = ref(''); const collectionJobId = ref(''); let collectionPollTimer: ReturnType<typeof setTimeout> | undefined
 const promptForm = reactive({ text: '', category: 'general', intent: '' })
-const competitorWebsites = ref<string[]>([]); const competitorWebsiteInput = ref(''); const competitorAnalysis = ref<any>({ competitors: [] }); const competitorLoading = ref(false); const competitorSaving = ref(false); const competitorSaveElapsed = ref(0); let competitorSaveTimer: ReturnType<typeof setInterval> | undefined; const competitorError = ref(''); const competitorSuccess = ref('')
-const competitorAnalyzingWebsite = ref('')
 const contentDrafts = ref<any[]>([]); const contentDraftTotal = ref(0); const contentDraftPage = ref(1); const contentDraftPageSize = ref(20); const contentDraftLocale = ref(''); const contentLoading = ref(false); const contentGenerating = ref(false); const contentSaving = ref(false); const contentError = ref(''); const contentSuccess = ref(''); const contentPromptId = ref(''); const contentEditorBody = ref(''); const contentBody = ref(''); const contentDraftId = ref(''); const selectedContentDraft = ref<any>(null); const contentDrawerOpen = ref(false); const contentProgressElapsed = ref(0); let contentProgressTimer: ReturnType<typeof setInterval> | undefined; const copiedDraftId = ref('')
 const deletingContentDraftId = ref('')
 const contentLanguage = ref<string>(locale.value)
@@ -123,23 +121,13 @@ function contentRequestError(error: any, fallback: string) {
   const details = [error?.data?.code, error?.data?.stage ? `stage: ${error.data.stage}` : '', error?.data?.requestId ? `request: ${error.data.requestId}` : ''].filter(Boolean)
   return `${message}${details.length ? ` (${details.join(', ')})` : ''}`
 }
-const competitorSaveStage = computed(() => Math.min(2, Math.floor(competitorSaveElapsed.value / 8)))
-function competitorSource(source: any) {
+function citationSource(source: any) {
   const url = typeof source === 'string' ? source : source?.url || source?.href || ''
   const label = typeof source === 'string' ? source : source?.title || source?.domain || url
   try { const parsed = new URL(url); if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(); return { url: parsed.href, label: String(label || parsed.hostname) } } catch { return { url: '', label: String(label || '') } }
 }
-function normalizeCompetitorAnalysis(result: any) {
-  const competitors = Array.isArray(result?.competitors) ? result.competitors.map((item: any) => {
-    const competitor = { ...item }
-    delete competitor.mentionRate
-    delete competitor.keywords
-    return competitor
-  }) : []
-  return { ...result, competitors }
-}
 const supplementModalOpen = ref(false); const supplementLoading = ref(false); const supplementSaving = ref(false); const supplementError = ref(''); const supplementSuggestions = ref<any[]>([])
-const nav = computed(() => [{ label: t('dashboard.nav.0'), value: 'overview', icon: LayoutDashboard }, { label: t('ui.geo_results'), value: 'results', icon: MessageSquareText }, { label: t('ui.geo_check'), value: 'geo-check', icon: ShieldCheck }, { label: t('dashboard.nav.1'), value: 'prompts', icon: Target }, { label: t('dashboard.nav.2'), value: 'llms', icon: FileText }, { label: t('dashboard.nav.3'), value: 'competitors', icon: ArrowLeftRight }, { label: t('ui.content_optimization'), value: 'content', icon: FilePenLine }, ...(data.value.isAdmin ? [{ label: t('ui.automation_collection'), value: 'automation', icon: CalendarClock }, { label: t('adminUsers.title'), value: 'users', icon: Users }, { label: t('activationCodes.title'), value: 'activation-codes', icon: KeyRound }, { label: t('dashboard.nav.5'), value: 'admin', icon: Settings }] : [])])
+const nav = computed(() => [{ label: t('dashboard.nav.0'), value: 'overview', icon: LayoutDashboard }, { label: t('ui.geo_results'), value: 'results', icon: MessageSquareText }, { label: t('ui.geo_check'), value: 'geo-check', icon: ShieldCheck }, { label: t('dashboard.nav.1'), value: 'prompts', icon: Target }, { label: t('dashboard.nav.2'), value: 'llms', icon: FileText }, { label: t('ui.content_optimization'), value: 'content', icon: FilePenLine }, ...(data.value.isAdmin ? [{ label: t('ui.automation_collection'), value: 'automation', icon: CalendarClock }, { label: t('adminUsers.title'), value: 'users', icon: Users }, { label: t('activationCodes.title'), value: 'activation-codes', icon: KeyRound }, { label: t('dashboard.nav.4'), value: 'admin', icon: Settings }] : [])])
 const selectedBrand = computed(() => data.value.brands.find((item: any) => item.id === brandId.value)); const allCategories = computed(() => [...new Set(data.value.prompts.map((item: any) => item.category))]); const filteredLibraryPrompts = computed(() => promptLibraryPrompts.value); const trackedPromptCount = computed(() => data.value.prompts.filter((item: any) => item.isActive).length); const selectedRunPromptCount = computed(() => selectedRunPromptIds.value.filter((id) => data.value.prompts.some((item: any) => item.id === id && item.isActive)).length)
 const accountInitials = computed(() => String(data.value.user?.name || data.value.user?.email || '?').trim().split(/\s+/).slice(0, 2).map((part: string) => part[0]).join('').toUpperCase())
 const accountCreatedAt = computed(() => data.value.user?.createdAt ? new Date(data.value.user.createdAt).toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '')
@@ -202,7 +190,7 @@ const mentionedWebsites = computed(() => {
   for (const run of data.value.runs || []) {
     if (!run.mentioned || !Array.isArray(run.citations)) continue
     for (const citation of run.citations) {
-      const source = competitorSource(citation)
+      const source = citationSource(citation)
       if (!source.url || seen.has(source.url)) continue
       let sourceHost = ''
       try { sourceHost = new URL(source.url).hostname.replace(/^www\./i, '').toLocaleLowerCase() } catch {}
@@ -228,18 +216,6 @@ async function loadSuggestions(forBrandId: string) {
     }).finally(() => pendingSuggestions.delete(forBrandId)))
   }
   return pendingSuggestions.get(forBrandId)!
-}
-async function loadCompetitorMonitor(forBrandId = brandId.value) {
-  if (!forBrandId) return
-  competitorLoading.value = true; competitorError.value = ''
-  try {
-    const result = await $fetch<any>(`/api/brands/${forBrandId}/competitor-monitor`)
-    if (brandId.value !== forBrandId) return
-    competitorWebsites.value = Array.isArray(result.websites) ? result.websites : []
-    competitorAnalysis.value = normalizeCompetitorAnalysis(result)
-  } catch (e: any) {
-    if (brandId.value === forBrandId) competitorError.value = e?.data?.statusMessage || e?.message || t('ui.competitor_monitor_load_failed')
-  } finally { if (brandId.value === forBrandId) competitorLoading.value = false }
 }
 async function loadContentDrafts(forBrandId = brandId.value, resetPage = false) {
   if (!forBrandId) return
@@ -351,54 +327,6 @@ function optimizePromptFromResults(promptId: string) {
 function contentDraftPrompt(draft: any) {
   return data.value.prompts.find((item: any) => item.id === draft.promptId)?.text || draft.promptText || draft.prompt || draft.promptId || t('ui.content_general_mode')
 }
-function competitorWebsiteKey(value: string) {
-  try { const url = new URL(value); url.hash = ''; return url.href } catch { return value }
-}
-function hasCompetitorAnalysis(website: string) {
-  return competitorAnalysis.value.competitors.some((item: any) => competitorWebsiteKey(item.url || item.website || '') === competitorWebsiteKey(website))
-}
-async function addCompetitorWebsite() {
-  if (competitorSaving.value || competitorLoading.value || !brandId.value) return
-  const value = competitorWebsiteInput.value.trim()
-  if (!value) return
-  let website: string
-  try { const url = new URL(value); if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) throw new Error(); url.hash = ''; website = url.href } catch { competitorError.value = t('ui.enter_valid_competitor_url'); return }
-  if (competitorWebsites.value.some((item) => competitorWebsiteKey(item) === website)) { competitorError.value = t('ui.competitor_website_exists'); return }
-  if (competitorWebsites.value.length >= 20) return
-  const saved = await saveCompetitorWebsites([...competitorWebsites.value, website], [website])
-  if (saved) competitorWebsiteInput.value = ''
-}
-function removeCompetitorWebsite(website: string) {
-  if (competitorSaving.value || competitorLoading.value || !confirm(t('messages.removeCompetitorWebsite', { website }))) return
-  return saveCompetitorWebsites(competitorWebsites.value.filter((item) => item !== website), [])
-}
-function reanalyzeCompetitorWebsite(website: string) {
-  if (competitorSaving.value || competitorLoading.value || !confirm(t('messages.reanalyzeCompetitorWebsite', { website }))) return
-  return saveCompetitorWebsites([...competitorWebsites.value], [website])
-}
-async function saveCompetitorWebsites(websites: string[], analyzeWebsites: string[]) {
-  if (!brandId.value || competitorSaving.value || competitorLoading.value) return false
-  const forBrandId = brandId.value
-  competitorSaving.value = true; competitorAnalyzingWebsite.value = analyzeWebsites[0] || ''; competitorSaveElapsed.value = 0; competitorSaveTimer = setInterval(() => competitorSaveElapsed.value++, 1000); competitorError.value = ''; competitorSuccess.value = ''
-  try {
-    const result = await $fetch<any>(`/api/brands/${forBrandId}/competitor-monitor`, { method: 'POST', body: { websites, analyzeWebsites } })
-    if (brandId.value !== forBrandId) return false
-    competitorWebsites.value = Array.isArray(result.websites) ? result.websites : websites
-    competitorAnalysis.value = normalizeCompetitorAnalysis(result)
-    competitorSuccess.value = t(analyzeWebsites.length ? 'ui.competitor_monitor_updated' : 'ui.competitor_website_removed')
-    return true
-  } catch (e: any) {
-    if (brandId.value === forBrandId) {
-      // The service saves registration before analysis; refresh to expose retry.
-      await loadCompetitorMonitor(forBrandId)
-      if (brandId.value !== forBrandId) return false
-      competitorError.value = e?.data?.statusMessage || e?.message || t('ui.competitor_monitor_save_failed')
-    }
-    return false
-  } finally { competitorSaving.value = false; competitorAnalyzingWebsite.value = ''; if (competitorSaveTimer) clearInterval(competitorSaveTimer); competitorSaveTimer = undefined }
-}
-onBeforeUnmount(() => { if (competitorSaveTimer) clearInterval(competitorSaveTimer) })
-async function loadBrandViews() { if (!brandId.value) return; const selectedId = brandId.value; await loadCompetitorMonitor(selectedId); if (brandId.value === selectedId) { llmsForm.url = selectedBrand.value?.domain || '' } }
 async function loadAdmin() { if (data.value.isAdmin) adminData.value = await $fetch<any>('/api/admin') }
 async function loadCustomerUsers() {
   if (!data.value.isAdmin) return
@@ -449,7 +377,7 @@ async function loadTrackedPrompts(page = trackedPromptPage.value) {
     trackedPromptLoading.value = false
   }
 }
-async function load(showLoading: boolean | Event = true) { if (showLoading !== false) loading.value = true; error.value = ''; try { const result = await $fetch<any>('/api/dashboard', { query: { brandId: brandId.value || undefined, notificationId: focusNotificationId.value || undefined } }); const activeIds = result.prompts.filter((item: any) => item.isActive).map((item: any) => item.id); if (loadedPromptBrandId.value !== (result.selectedBrandId || '')) selectedRunPromptIds.value = activeIds; else { const previousActiveIds = new Set(data.value.prompts.filter((item: any) => item.isActive).map((item: any) => item.id)); selectedRunPromptIds.value = [...new Set([...selectedRunPromptIds.value.filter((id) => activeIds.includes(id)), ...activeIds.filter((id: string) => !previousActiveIds.has(id))])] }; loadedPromptBrandId.value = result.selectedBrandId || ''; data.value = result; if (!result.isAdmin && tab.value === 'activation-codes') tab.value = 'overview'; brandId.value = result.selectedBrandId || result.brands[0]?.id || ''; await loadBrandViews(); if (import.meta.client && !localStorage.getItem('geohi-onboarding-complete') && !localStorage.getItem('geohi-onboarding-skipped') && !result.brands.length) showOnboarding.value = true } catch (e: any) { if (e?.statusCode === 401) return navigateTo(localePath('/login')); error.value = e?.data?.statusMessage || e?.message || t('ui.unable_to_load_dashboard') } finally { if (showLoading !== false) loading.value = false } }
+async function load(showLoading: boolean | Event = true) { if (showLoading !== false) loading.value = true; error.value = ''; try { const result = await $fetch<any>('/api/dashboard', { query: { brandId: brandId.value || undefined, notificationId: focusNotificationId.value || undefined } }); const activeIds = result.prompts.filter((item: any) => item.isActive).map((item: any) => item.id); if (loadedPromptBrandId.value !== (result.selectedBrandId || '')) selectedRunPromptIds.value = activeIds; else { const previousActiveIds = new Set(data.value.prompts.filter((item: any) => item.isActive).map((item: any) => item.id)); selectedRunPromptIds.value = [...new Set([...selectedRunPromptIds.value.filter((id) => activeIds.includes(id)), ...activeIds.filter((id: string) => !previousActiveIds.has(id))])] }; loadedPromptBrandId.value = result.selectedBrandId || ''; data.value = result; if (!result.isAdmin && tab.value === 'activation-codes') tab.value = 'overview'; brandId.value = result.selectedBrandId || result.brands[0]?.id || ''; llmsForm.url = selectedBrand.value?.domain || ''; if (import.meta.client && !localStorage.getItem('geohi-onboarding-complete') && !localStorage.getItem('geohi-onboarding-skipped') && !result.brands.length) showOnboarding.value = true } catch (e: any) { if (e?.statusCode === 401) return navigateTo(localePath('/login')); error.value = e?.data?.statusMessage || e?.message || t('ui.unable_to_load_dashboard') } finally { if (showLoading !== false) loading.value = false } }
 async function loadCollectionProviders() { if (collectionProviders.value.length) return; const result = await $fetch<any>('/api/providers'); collectionProviders.value = Object.keys(result.providers || {}).map((id) => ({ id })); selectedProviders.value = collectionProviders.value.map(({ id }) => id) }
 function scheduleEndpoint(id: string) {
   return `/api/brands/${encodeURIComponent(id)}/collection-schedules`
@@ -593,7 +521,7 @@ async function pollCollectionStatus(forBrandId: string, jobId: string) {
   collectionPollTimer = setTimeout(() => pollCollectionStatus(forBrandId, jobId), 5000)
 }
 async function triggerCollection() { const promptIds = selectedRunPromptIds.value.filter((id) => data.value.prompts.some((item: any) => item.id === id && item.isActive)); if (!brandId.value || collecting.value || !selectedProviders.value.length || !promptIds.length) return; collecting.value = true; collectError.value = ''; collectSuccess.value = ''; stopCollectionPolling(); try { const forBrandId = brandId.value; const result = await $fetch<any>(`/api/brands/${forBrandId}/collect`, { method: 'POST', body: { promptIds, providers: [...selectedProviders.value], mode: 'full' } }); const jobId = result.jobId || result.id; if (jobId) { collectionJobId.value = String(jobId); collectSuccess.value = t('messages.queued', { id: jobId }); await pollCollectionStatus(forBrandId, String(jobId)) } else { collectSuccess.value = t('ui.collection_queued_results_will_appear_here_when_ready') } } catch (e: any) { collectError.value = e?.data?.statusMessage || e?.message || t('ui.unable_to_start_collection') } finally { collecting.value = false } }
-watch(brandId, (a, old) => { if (old && a !== old) { competitorWebsites.value = []; competitorAnalysis.value = { competitors: [] }; competitorWebsiteInput.value = ''; promptLibraryPage.value = 1; promptLibraryPrompts.value = []; promptLibraryTotal.value = 0; trackedPromptPage.value = 1; trackedPrompts.value = []; trackedPromptTotal.value = 0; contentDrafts.value = []; contentDraftTotal.value = 0; contentDraftPage.value = 1; contentDraftLocale.value = ''; contentPromptId.value = ''; contentEditorBody.value = ''; contentBody.value = ''; contentDraftId.value = ''; selectedContentDraft.value = null; contentDrawerOpen.value = false; competitorError.value = ''; competitorSuccess.value = ''; stopCollectionPolling(); collectError.value = ''; collectSuccess.value = ''; if (focusNotificationId.value) { focusNotificationId.value = ''; const query = { ...route.query }; delete query.notificationId; navigateTo({ path: route.path, query }, { replace: true }) }; load().then(() => { if (tab.value === 'prompts') { void loadPromptLibrary(1); void loadTrackedPrompts(1) } }) } }); onMounted(async () => { await load(); if (tab.value === 'prompts') { await loadPromptLibrary(1); await loadTrackedPrompts(1) }; if (data.value.isAdmin) await loadCollectionProviders().catch((e: any) => { collectError.value = e?.data?.statusMessage || e?.message || t('ui.unable_to_start_collection') }) }); watch(() => data.value.isAdmin, (isAdmin) => { if (isAdmin) void loadCustomerUsers() }, { immediate: true }); watch(targetCustomerId, syncCustomerTarget); onBeforeUnmount(() => { stopCollectionPolling(); if (contentProgressTimer) clearInterval(contentProgressTimer) })
+watch(brandId, (a, old) => { if (old && a !== old) { promptLibraryPage.value = 1; promptLibraryPrompts.value = []; promptLibraryTotal.value = 0; trackedPromptPage.value = 1; trackedPrompts.value = []; trackedPromptTotal.value = 0; contentDrafts.value = []; contentDraftTotal.value = 0; contentDraftPage.value = 1; contentDraftLocale.value = ''; contentPromptId.value = ''; contentEditorBody.value = ''; contentBody.value = ''; contentDraftId.value = ''; selectedContentDraft.value = null; contentDrawerOpen.value = false; stopCollectionPolling(); collectError.value = ''; collectSuccess.value = ''; if (focusNotificationId.value) { focusNotificationId.value = ''; const query = { ...route.query }; delete query.notificationId; navigateTo({ path: route.path, query }, { replace: true }) }; load().then(() => { if (tab.value === 'prompts') { void loadPromptLibrary(1); void loadTrackedPrompts(1) } }) } }); onMounted(async () => { await load(); if (tab.value === 'prompts') { await loadPromptLibrary(1); await loadTrackedPrompts(1) }; if (data.value.isAdmin) await loadCollectionProviders().catch((e: any) => { collectError.value = e?.data?.statusMessage || e?.message || t('ui.unable_to_start_collection') }) }); watch(() => data.value.isAdmin, (isAdmin) => { if (isAdmin) void loadCustomerUsers() }, { immediate: true }); watch(targetCustomerId, syncCustomerTarget); onBeforeUnmount(() => { stopCollectionPolling(); if (contentProgressTimer) clearInterval(contentProgressTimer) })
 watch(tab, (value) => {
   if (value === 'prompts') { void loadPromptLibrary(); void loadTrackedPrompts() }
   if (value === 'content') loadContentDrafts()
@@ -975,29 +903,6 @@ async function deleteAdminBrand(item: any) { if (confirm(t('messages.deleteBrand
               <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0ea] px-5 py-4 sm:px-7"><p v-if="contentError" role="alert" class="w-full text-sm text-[#b45344]">{{ contentError }}</p><p v-else-if="contentSuccess" role="status" class="w-full text-sm text-[#356b42]">{{ contentSuccess }}</p><span v-else class="text-xs text-[#8b9290]">{{ $t('ui.content_drawer_edit_hint') }}</span><div class="ml-auto flex gap-2"><button type="button" @click="copyContentDraft({ content: contentBody, id: contentDraftId })" class="inline-flex items-center gap-2 border border-[#dfe4dc] px-3 py-2.5 text-sm font-semibold"><Copy class="h-4 w-4" />{{ $t('ui.copy') }}</button><button type="button" :disabled="contentSaving || !!deletingContentDraftId" @click="saveContentDraft" class="inline-flex items-center gap-2 bg-[#1f5c4d] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"><Check class="h-4 w-4" />{{ contentSaving ? $t('ui.saving') : $t('ui.content_save_changes') }}</button></div></footer>
             </aside>
           </div>
-          <section v-if="tab === 'competitors'" class="mt-8 space-y-5">
-            <div class="border border-[#e5e6e1] bg-white p-5 sm:p-6"><div class="flex items-start justify-between gap-4"><div><h2 class="text-lg font-semibold">{{ $t('ui.competitor_monitor') }}</h2><p class="mt-1 max-w-2xl text-sm text-[#68716f]">{{ $t('ui.competitor_monitor_description') }}</p></div><button type="button" :disabled="competitorLoading || competitorSaving" :title="$t('ui.refresh_competitor_monitor')" @click="loadCompetitorMonitor()" class="grid h-9 w-9 shrink-0 place-items-center border border-[#dfe4dc] text-[#568167] disabled:opacity-40"><Activity :class="['h-4 w-4', competitorLoading ? 'animate-pulse' : '']" /></button></div>
-              <form class="mt-5 flex flex-col gap-2 sm:flex-row" @submit.prevent="addCompetitorWebsite"><input v-model="competitorWebsiteInput" :disabled="competitorSaving || competitorLoading || competitorWebsites.length >= 20" type="url" required :placeholder="$t('ui.competitor_website_placeholder')" class="min-w-0 flex-1 border border-[#dfe4dc] px-3 py-2.5 text-sm disabled:bg-[#f5f6f3]" /><button :disabled="competitorSaving || competitorLoading || !competitorWebsiteInput.trim() || competitorWebsites.length >= 20" class="inline-flex items-center justify-center gap-2 bg-[#1f5c4d] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"><Plus class="h-4 w-4" />{{ $t('ui.add_and_analyze_competitor') }}</button></form>
-              <div v-if="competitorWebsites.length" class="mt-4 divide-y divide-[#edf0ea] border-y border-[#edf0ea]"><div v-for="website in competitorWebsites" :key="website" class="flex min-w-0 items-center gap-3 py-2.5"><Globe2 class="h-4 w-4 shrink-0 text-[#568167]" /><a :href="website" target="_blank" rel="noreferrer" class="min-w-0 flex-1 truncate text-sm text-[#356b42]">{{ website }}</a><span class="shrink-0 text-xs text-[#68716f]">{{ $t(competitorSaving && competitorWebsiteKey(website) === competitorAnalyzingWebsite ? 'ui.competitor_analyzing' : hasCompetitorAnalysis(website) ? 'ui.competitor_analyzed' : 'ui.competitor_pending_analysis') }}</span><button type="button" :disabled="competitorSaving || competitorLoading" :title="$t('ui.retry_competitor_analysis')" :aria-label="$t('ui.retry_competitor_analysis')" @click="reanalyzeCompetitorWebsite(website)" class="grid h-8 w-8 shrink-0 place-items-center text-[#568167] hover:bg-[#edf4e8] disabled:opacity-40"><RefreshCw :class="['h-4 w-4', competitorSaving && competitorWebsiteKey(website) === competitorAnalyzingWebsite ? 'animate-spin' : '']" /></button><button type="button" :disabled="competitorSaving || competitorLoading" :title="$t('ui.remove_competitor_website')" @click="removeCompetitorWebsite(website)" class="grid h-8 w-8 shrink-0 place-items-center text-[#8b9290] hover:bg-[#fff0ed] hover:text-[#b45344] disabled:opacity-40"><Trash2 class="h-4 w-4" /></button></div></div>
-              <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p class="text-xs text-[#8b9290]">{{ $t('ui.competitor_website_limit', { count: competitorWebsites.length }) }}</p><p class="text-xs text-[#68716f]">{{ $t('ui.competitor_incremental_analysis_hint') }}</p></div>
-              <div v-if="competitorSaving && competitorAnalyzingWebsite" class="mt-4 border border-[#dfe8d8] bg-[#f7faf4] p-4" role="status" aria-live="polite" aria-busy="true"><div class="flex items-center gap-3"><Activity class="h-5 w-5 shrink-0 animate-pulse text-[#1f5c4d]" /><div class="min-w-0"><p class="text-sm font-semibold text-[#1f5c4d]">{{ $t(`ui.competitor_save_progress_${competitorSaveStage}`) }}</p><p class="mt-1 text-xs text-[#68716f]">{{ competitorAnalyzingWebsite }}</p></div></div><div class="mt-3 h-1.5 overflow-hidden bg-[#dfe8d8]"><div class="competitor-analysis-bar h-full w-1/3 bg-[#1f5c4d]"></div></div></div>
-              <p v-if="competitorError" role="alert" class="mt-3 text-sm text-[#b45344]">{{ competitorError }}</p><p v-if="competitorSuccess" role="status" class="mt-3 text-sm text-[#356b42]">{{ competitorSuccess }}</p>
-            </div>
-            <div v-if="competitorLoading && !competitorAnalysis.competitors.length" class="border border-[#e5e6e1] bg-white p-10 text-center text-sm text-[#68716f]">{{ $t('ui.loading_competitor_analysis') }}</div>
-            <div v-else-if="!competitorAnalysis.competitors.length" class="border border-dashed border-[#cbd7c4] bg-white p-10 text-center"><Globe2 class="mx-auto h-7 w-7 text-[#568167]" /><h3 class="mt-3 font-semibold">{{ $t('ui.no_competitor_analysis_yet') }}</h3><p class="mt-1 text-sm text-[#68716f]">{{ $t('ui.no_competitor_analysis_description') }}</p></div>
-            <div v-else class="space-y-4">
-              <article v-for="item in competitorAnalysis.competitors" :key="item.url || item.website || item.domain || item.name" class="border border-[#e5e6e1] bg-white">
-                <header class="border-b border-[#edf0ea] p-5"><h3 class="truncate font-semibold">{{ item.name || item.domain || item.url || item.website }}</h3><a :href="item.url || item.website || `https://${item.domain}`" target="_blank" rel="noreferrer" class="mt-1 block truncate text-xs text-[#568167]">{{ item.url || item.website || item.domain }}</a></header>
-                <div class="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-4">
-                  <div><h4 class="text-xs font-semibold uppercase text-[#68716f]">{{ $t('ui.competitor_prompts') }}</h4><ul v-if="item.prompts?.length" class="mt-3 space-y-2"><li v-for="(promptText, index) in item.prompts" :key="index" class="border-l-2 border-[#9ac276] pl-3 text-sm leading-5">{{ typeof promptText === 'string' ? promptText : promptText.text }}</li></ul><p v-else class="mt-3 text-sm text-[#9ba39f]">{{ $t('ui.no_competitor_prompts') }}</p></div>
-                  <div><h4 class="text-xs font-semibold uppercase text-[#68716f]">{{ $t('ui.competitor_brand_keywords') }}</h4><div v-if="item.brandKeywords?.length" class="mt-3 flex flex-wrap gap-2"><span v-for="(keyword, index) in item.brandKeywords" :key="index" class="border border-[#dfe4dc] px-2.5 py-1 text-xs">{{ typeof keyword === 'string' ? keyword : keyword.text }}</span></div><p v-else class="mt-3 text-sm text-[#9ba39f]">{{ $t('ui.no_competitor_brand_keywords') }}</p></div>
-                  <div><h4 class="text-xs font-semibold uppercase text-[#68716f]">{{ $t('ui.competitor_long_tail_keywords') }}</h4><div v-if="item.longTailKeywords?.length" class="mt-3 flex flex-wrap gap-2"><span v-for="(keyword, index) in item.longTailKeywords" :key="index" class="border border-[#dfe4dc] px-2.5 py-1 text-xs">{{ typeof keyword === 'string' ? keyword : keyword.text }}</span></div><p v-else class="mt-3 text-sm text-[#9ba39f]">{{ $t('ui.no_competitor_long_tail_keywords') }}</p></div>
-                  <div><h4 class="text-xs font-semibold uppercase text-[#68716f]">{{ $t('ui.competitor_mention_sources') }}</h4><ul v-if="item.mentionSources?.length" class="mt-3 space-y-2"><li v-for="(source, index) in item.mentionSources.map(competitorSource)" :key="`${source.url || source.label}-${index}`" class="min-w-0 text-sm leading-5"><a v-if="source.url" :href="source.url" target="_blank" rel="noreferrer" class="inline-flex max-w-full items-start gap-1.5 text-[#356b42] hover:underline"><span class="break-all">{{ source.label }}</span><ExternalLink class="mt-0.5 h-3.5 w-3.5 shrink-0" /></a><span v-else class="break-words text-[#68716f]">{{ source.label }}</span></li></ul><p v-else class="mt-3 text-sm text-[#9ba39f]">{{ $t('ui.no_competitor_sources') }}</p></div>
-                </div>
-                <footer class="border-t border-[#edf0ea] px-5 py-3 text-xs text-[#8b9290]">{{ $t('ui.analysis_updated_at') }}: {{ item.analyzedAt || competitorAnalysis.analyzedAt ? new Date(item.analyzedAt || competitorAnalysis.analyzedAt).toLocaleString(locale.value) : '—' }}</footer>
-              </article>
-            </div>
-          </section>
         </template><div v-else class="mt-10 border border-dashed border-[#cbd7c4] bg-white p-12 text-center"><h2 class="text-lg font-semibold">{{ $t('ui.your_setup_is_not_complete') }}</h2><p class="mt-2 text-sm text-[#68716f]">{{ $t('dashboard.brandDescription') }}</p><button @click="openOnboarding" class="mt-5 bg-[#1f5c4d] px-4 py-2.5 text-sm font-semibold text-white">{{ $t('ui.complete_setup') }}</button></div>
       </main></div></div>
     <div v-if="supplementModalOpen" class="fixed inset-0 z-20 grid place-items-center bg-[#17201f]/30 px-5"><section class="w-full max-w-2xl border border-[#e5e6e1] bg-white p-6 shadow-xl sm:p-7"><div class="flex items-start justify-between gap-4"><div><div class="flex items-center gap-2"><Sparkles class="h-5 w-5 text-[#568167]" /><h2 class="text-lg font-semibold">{{ $t('ui.ai_supplement_prompts') }}</h2></div><p class="mt-2 text-sm leading-relaxed text-[#68716f]">{{ $t('ui.ai_supplement_prompts_description') }}</p></div><button :disabled="supplementLoading || supplementSaving" @click="supplementModalOpen = false" :title="$t('ui.close')" class="disabled:opacity-30"><X class="h-4 w-4 text-[#68716f]" /></button></div><div v-if="supplementLoading" class="mt-6 border border-[#dfe8d8] bg-[#f7faf4] p-6 text-center"><Sparkles class="mx-auto h-6 w-6 animate-pulse text-[#568167]" /><p class="mt-3 text-sm text-[#568167]">{{ $t('ui.generating_supplement_prompts') }}</p></div><template v-else><div v-if="supplementSuggestions.length" class="mt-6 max-h-80 divide-y divide-[#edf0ea] overflow-y-auto border border-[#e5e6e1]"><label v-for="item in supplementSuggestions" :key="item.text" class="flex cursor-pointer gap-3 p-4 hover:bg-[#fafbf9]"><input v-model="item.selected" type="checkbox" class="mt-1" /><span class="min-w-0"><span class="block text-sm font-medium">{{ item.text }}</span><span class="mt-1 inline-block rounded-full bg-[#f1f4ee] px-2 py-0.5 text-[10px] font-medium text-[#568167]">{{ item.category }}<span v-if="item.intent"> · {{ item.intent }}</span></span></span></label></div><p v-if="supplementSuggestions.length" class="mt-3 text-xs text-[#8b9290]">{{ $t('ui.supplement_prompts_review_hint') }}</p><p v-if="supplementError" class="mt-4 border border-[#efd3cd] bg-[#fff8f6] p-3 text-sm text-[#b45344]">{{ supplementError }}</p><div class="mt-6 flex justify-end gap-2"><button @click="supplementModalOpen = false" class="border border-[#dfe4dc] px-4 py-2.5 text-sm font-semibold">{{ $t('ui.cancel') }}</button><button v-if="supplementSuggestions.length" :disabled="supplementSaving || !supplementSuggestions.some((item: any) => item.selected)" @click="addSupplementPrompts" class="bg-[#1f5c4d] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">{{ supplementSaving ? $t('ui.saving') : $t('ui.add_selected_to_library') }}</button></div></template></section></div>
@@ -1032,6 +937,5 @@ async function deleteAdminBrand(item: any) { if (confirm(t('messages.deleteBrand
 <style scoped>
 .analysis-bar { animation: analysis-sweep 1.8s ease-in-out infinite; }
 @keyframes analysis-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
-.competitor-analysis-bar { animation: analysis-sweep 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .analysis-bar, .competitor-analysis-bar { animation: none; width: 100%; opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .analysis-bar { animation: none; width: 100%; opacity: .6; } }
 </style>

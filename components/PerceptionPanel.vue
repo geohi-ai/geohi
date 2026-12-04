@@ -18,11 +18,8 @@ defineProps<{ insights: any }>()
       </div>
     </section>
     <section class="rounded-xl border border-[#e5e6e1] bg-white p-5 sm:p-6">
-      <h2 class="text-lg font-semibold">{{ $t('ui.competitive_and_source_signals') }}</h2>
-      <p class="mt-1 text-xs text-[#8b9290]">{{ $t('ui.the_sources_and_brands_shaping_ai_answers') }}</p>
-      <h3 class="mt-6 text-xs font-semibold uppercase tracking-wider text-[#8b9290]">{{ $t('ui.top_competitors') }}</h3>
-      <div class="mt-3 space-y-2"><div v-for="item in insights?.competitors" :key="item.id" class="flex items-center justify-between rounded-lg border border-[#edf0ea] p-3 text-sm"><span>{{ item.name }}</span><span class="text-xs text-[#568167]">{{ $t('messages.mentions', { count: item.mentionCount }) }}</span></div><p v-if="!insights?.competitors?.length" class="py-5 text-sm text-[#9ba39f]">{{ $t('ui.no_competitor_observations_yet') }}</p></div>
-      <h3 class="mt-6 text-xs font-semibold uppercase tracking-wider text-[#8b9290]">{{ $t('ui.high_impact_sources') }}</h3>
+      <h2 class="text-lg font-semibold">{{ $t('ui.high_impact_sources') }}</h2>
+      <p class="mt-1 text-xs text-[#8b9290]">{{ $t('ui.sources_cited_in_ai_answers') }}</p>
       <div class="mt-3 space-y-2"><div v-for="item in insights?.sources?.slice(0, 5)" :key="item.id" class="flex items-center justify-between rounded-lg border border-[#edf0ea] p-3 text-sm"><span class="truncate">{{ item.domain }}</span><span class="text-xs text-[#568167]">{{ $t('messages.authorityScore', { score: item.authority }) }}</span></div><p v-if="!insights?.sources?.length" class="py-5 text-sm text-[#9ba39f]">{{ $t('ui.no_source_profiles_yet') }}</p></div>
     </section>
   </section>

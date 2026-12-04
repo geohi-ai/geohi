@@ -35,6 +35,12 @@ GeoHi 支持自托管。应用记录保存在你配置的 PostgreSQL 数据库�
 
 当前适配器包括 ChatGPT 兼容服务、Claude、Gemini、Grok、Perplexity、Google AI Overviews、DeepSeek 和字节豆包。可用渠道、模型和搜索行为取决于部署配置。GeoHi 将同时提到品牌并引用其登记域名或子域名的回答计入品牌提及。
 
+### 推荐数据源
+
+| 站点 | 简介 |
+| --- | --- |
+| [CodeProxy](https://codeproxy.dev/register?aff=KTYG4RK7) | CodeProxy 为 OpenClaw/Hermes Agnet 重度用户、开发团队和深度 Codex /Claude Code 工作流提供稳定的大额度 Codex 订阅与 API 网关服务。使用该链接注册并完成首单后，你将获得订单金额 20% 的奖励，奖励会计入积分，可用于兑换套餐额度。 |
+
 ### 架构
 
 GeoHi 由 Nuxt 3 应用和 PostgreSQL 数据库组成。Nuxt 服务通过同一个 PostgreSQL 队列处理手动采集与定时采集，也可通过采集 API 接收外部采集器的观测结果。
@@ -106,6 +112,16 @@ npm run schema:export
 ### 数据与隐私
 
 自托管应用的记录保存在运营方配置的 PostgreSQL 数据库中。执行采集时，选中的品牌信息和提示词会发送到配置的采集服务和 AI 服务商。各服务商会按照自己的条款和隐私政策处理这些请求。正式部署前请查看 [`pages/privacy.vue`](pages/privacy.vue) 以及所使用服务商的协议。
+
+### 联系方式
+
+欢迎在其他平台上支持我们 :pray_tone3:
+欢迎在 GitHub 上为我们点亮星标 (Star) 并提交问题 (Issue)
+
+Discord - https://discord.com/invite/qjkwWgy82V
+Telegram 对接群 - https://t.me/+p75LFPrzFT41NTNl
+在 X 上关注我们 - https://x.com/geohi_ai
+在 X 上关注创作者 - https://x.com/PennyJoly
 
 ### 许可证
 

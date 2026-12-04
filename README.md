@@ -44,6 +44,12 @@ GeoHi includes adapters for the following channels.
 
 Provider availability, model names, and search behavior depend on your deployment. For GeoHi's mention metric, an answer qualifies when it identifies the brand and cites its registered domain or a subdomain.
 
+## Recommended Data Sources
+
+| url | intro |
+| --- | --- |
+| [CodeProxy](https://codeproxy.dev/register?aff=KTYG4RK7) | CodeProxy provides stable, high-quota Codex/Claude Code subscriptions and an API gateway for OpenClaw/Hermes Agent power users, coding teams, and deep Codex/Claude Code workflows.Register using this link and complete your first order to receive a reward equal to 20% of the order amount; this reward will be credited as points, which can be used to redeem service plan credits. |
+
 ## Architecture
 
 GeoHi is a Nuxt 3 application with a PostgreSQL database.
@@ -185,6 +191,16 @@ Self-hosted application records are stored in your PostgreSQL database. Live col
 ## Contributing
 
 Issues and pull requests are welcome. Keep changes focused, update migrations for database changes, and document new environment variables in `.env.example` and this README. Run `npm run build` before opening a pull request.
+
+## contact methods
+
+Support us on all other platforms :pray_tone3:
+Give us a star and commit issue GitHub
+
+Discord - https://discord.com/invite/qjkwWgy82V
+Telegram chat group - https://t.me/+p75LFPrzFT41NTNl
+Follow us on X - https://x.com/geohi_ai
+Follow creator on X - https://x.com/PennyJoly
 
 ## License
 

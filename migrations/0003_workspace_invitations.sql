@@ -1,3 +1,0 @@
-CREATE TABLE IF NOT EXISTS workspace_invitation (id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspace (id) ON DELETE CASCADE, invitee_id text NOT NULL REFERENCES "user" (id) ON DELETE CASCADE, invited_by_id text NOT NULL REFERENCES "user" (id) ON DELETE CASCADE, role text NOT NULL DEFAULT 'member', status text NOT NULL DEFAULT 'pending', created_at timestamp NOT NULL, responded_at timestamp);
-CREATE INDEX IF NOT EXISTS workspace_invitation_invitee_status_idx ON workspace_invitation (invitee_id, status);
-CREATE INDEX IF NOT EXISTS workspace_invitation_workspace_idx ON workspace_invitation (workspace_id);

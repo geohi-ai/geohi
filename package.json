@@ -1,0 +1,32 @@
+{
+  "name": "GeoHi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --dotenv .env.dev",
+    "schema:export": "node scripts/export-data-schema.mjs",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/tailwindcss": "^6.12.1",
+    "better-auth": "^1.7.3",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "1.0.0-rc.4",
+    "entities": "6.0.1",
+    "ipaddr.js": "2.3.0",
+    "lucide-vue-next": "^0.468.0",
+    "nuxt": "^3.13.2",
+    "pg": "^8.23.0",
+    "ultrahtml": "1.7.0",
+    "vue": "^3.5.12",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "1.0.0-rc.4",
+    "tsx": "^4.23.13"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "how": "How it works",
+    "pricing": "Pricing",
+    "resources": "Resources",
+    "signIn": "Sign in",
+    "start": "Start free"
+  },
+  "login": {
+    "welcome": "Welcome back",
+    "create": "Create your account",
+    "welcomeHint": "Sign in to GeoHi.",
+    "createHint": "Start tracking your AI visibility for free.",
+    "google": "Continue with Google",
+    "or": "or",
+    "name": "Full name",
+    "email": "Work email",
+    "password": "Password (8+ characters)",
+    "wait": "Please wait...",
+    "submit": "Sign in",
+    "registerSubmit": "Create account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "createOne": "Create one",
+    "signInLink": "Sign in",
+    "terms": "By continuing, you agree to Geohi's Terms and Privacy Policy."
+  },
+  "language": "Language"
+}

@@ -1,0 +1,127 @@
+--- a/src/competitor-monitor.ts
++++ b/src/competitor-monitor.ts
+@@ -22,7 +22,10 @@
+ 
+ export const competitorMonitorRequestSchema = z.object({
+   projectId: z.string().trim().min(1).optional(),
+-  websites: z.array(websiteSchema).max(20)
++  websites: z.array(websiteSchema).max(20),
++  analyzeWebsites: z.array(websiteSchema).max(20).optional()
++}).refine((value) => !value.analyzeWebsites || value.analyzeWebsites.every((url) => value.websites.includes(url)), {
++  message: 'Analysis targets must be registered websites', path: ['analyzeWebsites']
+ }).transform((value) => ({ ...value, websites: [...new Set(value.websites)] }));
+ 
+ const mentionSourceSchema = z.object({
+--- a/src/competitor-monitor-routes.ts
++++ b/src/competitor-monitor-routes.ts
+@@ -11,6 +11,7 @@
+     const params = projectParams.safeParse(request.params);
+     if (!params.success) return reply.code(400).send({ error: 'Invalid project id' });
+     if (!await dependencies.getMonitorProject(params.data.projectId)) return reply.code(404).send({ error: 'Active project not found' });
++    reply.header('x-competitor-monitor-incremental', '1');
+     return dependencies.getMonitor(params.data.projectId);
+   });
+   app.post('/v1/projects/:projectId/competitor-monitor', async (request, reply) => {
+@@ -22,12 +23,23 @@
+     const context = await dependencies.getMonitorProject(projectId);
+     if (!context) return reply.code(404).send({ error: 'Active project not found' });
+     const websites = body.data.websites;
++    const previous = await dependencies.getMonitor(projectId);
++    const retained = previous.competitors.filter((item) => websites.includes(item.url));
++    // Older clients submit a full list. Only sites without results need analysis.
++    const targets = [...new Set(body.data.analyzeWebsites ?? websites.filter((url) => !retained.some((item) => item.url === url)))];
+     const revision = await dependencies.registerMonitor(projectId, websites);
+     if (!websites.length) return dependencies.completeMonitor(projectId, revision, { websites: [], competitors: [], analyzedAt: null }, {});
++    if (!targets.length) return dependencies.completeMonitor(projectId, revision, {
++      websites, competitors: retained, analyzedAt: retained.length ? previous.analyzedAt : null
++    }, {});
+     try {
+       dependencies.requireMonitorProvider();
+-      const { snapshot, evidence } = await dependencies.analyzeCompetitors(websites, context);
+-      return await dependencies.completeMonitor(projectId, revision, snapshot, evidence);
++      const { snapshot, evidence } = await dependencies.analyzeCompetitors(targets, context);
++      const results = new Map([...retained, ...snapshot.competitors].map((item) => [item.url, item]));
++      return await dependencies.completeMonitor(projectId, revision, {
++        websites, analyzedAt: snapshot.analyzedAt,
++        competitors: websites.flatMap((url) => results.has(url) ? [results.get(url)!] : [])
++      }, evidence);
+     } catch (error) {
+       request.log.error({ err: error, projectId }, 'competitor monitoring failed; websites remain saved');
+       const statusCode = error instanceof MonitorNotConfiguredError ? 503 : 502;
+--- a/test/competitor-monitor.test.ts
++++ b/test/competitor-monitor.test.ts
+@@ -159,6 +159,7 @@
+   let fail = false;
+   let configured = true;
+   let analyzeCalls = 0;
++  const analyzedTargets: string[][] = [];
+   await registerCompetitorMonitorRoutes(app, {
+     getMonitorProject: async (id: string) => id === 'missing' ? null : context,
+     getMonitor: async () => stored,
+@@ -167,12 +168,14 @@
+     requireMonitorProvider: () => { if (!configured) throw new MonitorNotConfiguredError(); },
+     analyzeCompetitors: async (websites: string[]) => {
+       analyzeCalls++;
++      analyzedTargets.push(websites);
+       if (fail) throw new MonitorAnalysisError('COMPETITOR_RESEARCH_PROVIDER_FAILED', 'research', 'Website research model request failed', { cause: new Error('private upstream detail') });
+       return { snapshot: { websites, analyzedAt: '2026-10-28T08:00:00.000Z', competitors: [{ name: 'Linear', url: websites[0]!, mentionRate: null, mentionSources: [{ ...externalSource, isExternal: true, hasBacklink: true }], brandKeywords: research.brandKeywords, longTailKeywords: research.keywords, analyzedAt: '2026-10-28T08:00:00.000Z', prompts: research.prompts, keywords: research.keywords }] }, evidence: { sites: [], provider: 'chatgpt', model: 'test', analyzedAt: '2026-10-28T08:00:00.000Z', promptSource: '' } };
+     }
+   });
+   const url = '/v1/projects/project/competitor-monitor';
+   assert.deepEqual((await app.inject({ url })).json(), { websites: [], analyzedAt: null, competitors: [] });
++  assert.equal((await app.inject({ url })).headers['x-competitor-monitor-incremental'], '1');
+   assert.equal((await app.inject({ url: '/v1/projects/missing/competitor-monitor' })).statusCode, 404);
+   assert.equal((await app.inject({ method: 'POST', url, payload: { projectId: 'other', websites: [] } })).statusCode, 400);
+   assert.equal((await app.inject({ method: 'POST', url, payload: { websites: Array(21).fill('https://linear.example') } })).statusCode, 400);
+@@ -181,6 +184,22 @@
+   assert.equal(response.json().competitors[0].mentionRate, null);
+   assert.equal(response.json().competitors[0].mentionSources[0].linkUrl, externalSource.linkUrl);
+   assert.deepEqual((await app.inject({ url })).json(), response.json());
++  const original = response.json().competitors[0];
++  const added = await app.inject({ method: 'POST', url, payload: { websites: ['https://linear.example', 'https://new.example'], analyzeWebsites: ['https://new.example'] } });
++  assert.equal(added.statusCode, 200);
++  assert.deepEqual(analyzedTargets.at(-1), ['https://new.example/']);
++  assert.deepEqual(added.json().competitors[0], original);
++  assert.equal(added.json().competitors.length, 2);
++  const callsAfterAdd = analyzeCalls;
++  assert.equal((await app.inject({ method: 'POST', url, payload: { websites: added.json().websites } })).statusCode, 200);
++  assert.equal(analyzeCalls, callsAfterAdd, 'resubmitting existing sites must reuse results');
++  configured = false;
++  const removed = await app.inject({ method: 'POST', url, payload: { websites: ['https://linear.example'], analyzeWebsites: [] } });
++  assert.equal(removed.statusCode, 200);
++  assert.deepEqual(removed.json().competitors, [original]);
++  assert.equal(analyzeCalls, callsAfterAdd, 'removal must not call the provider');
++  assert.equal((await app.inject({ method: 'POST', url, payload: { websites: ['https://linear.example'], analyzeWebsites: ['https://other.example'] } })).statusCode, 400);
++  configured = true;
+   fail = true;
+   const failed = await app.inject({ method: 'POST', url, payload: { websites: ['https://new.example'] } });
+   assert.equal(failed.statusCode, 502);
+@@ -190,8 +209,13 @@
+   assert.equal(failed.json().websitesSaved, true);
+   assert.doesNotMatch(failed.body, /private upstream detail/);
+   assert.deepEqual((await app.inject({ url })).json().websites, ['https://new.example/']);
++  fail = false;
++  const retried = await app.inject({ method: 'POST', url, payload: { websites: ['https://new.example', 'https://pending.example'], analyzeWebsites: ['https://new.example'] } });
++  assert.equal(retried.statusCode, 200);
++  assert.deepEqual(analyzedTargets.at(-1), ['https://new.example/'], 'retry only analyzes the chosen website');
++  assert.deepEqual(retried.json().websites, ['https://new.example/', 'https://pending.example/']);
+   configured = false;
+-  assert.equal((await app.inject({ method: 'POST', url, payload: { websites: ['https://new.example'] } })).statusCode, 503);
++  assert.equal((await app.inject({ method: 'POST', url, payload: { websites: ['https://pending.example'] } })).statusCode, 503);
+   const callsBeforeClear = analyzeCalls;
+   const cleared = await app.inject({ method: 'POST', url, payload: { websites: [] } });
+   assert.equal(cleared.statusCode, 200);
+--- a/README.md
++++ b/README.md
+@@ -101,7 +101,10 @@
+ ```
+ 
+ POST replaces the entire saved list (at most 20 HTTP(S) URLs), normalizes and
+-deduplicates URLs, researches each site using the configured ChatGPT interface, persists the analysis,
++deduplicates URLs, preserves existing analysis, and researches only sites without
++results using the configured ChatGPT interface. Optional `analyzeWebsites` selects
++specific registered URLs to analyze (an empty array only saves/removes sites).
++Existing results and their timestamps are retained. POST persists the analysis,
+ and returns the same shape as GET:
+ 
+ ```json

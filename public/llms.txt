@@ -1,0 +1,57 @@
+# GeoHi
+
+> GeoHi helps teams measure and improve how their brands appear in AI-generated answers.
+
+GeoHi is an open-source, lightweight generative engine optimization (GEO) and AI search visibility platform. It helps teams track brand mentions, citations, and prompt coverage across supported AI providers, review competitor visibility, and prioritize actions to improve their presence in AI answers.
+
+## What is GeoHi?
+
+GeoHi is a focused GEO platform for measuring how brands appear in AI-generated answers. It tracks mentions, answer position, citations, competitors, and changes over time.
+
+## Can GeoHi be self-hosted?
+
+Yes. GeoHi supports self-hosted and private deployments. A self-hosted setup uses the GeoHi web app, a PostgreSQL database configured by the operator, and a separately configured collection service.
+
+## Where does GeoHi store data?
+
+In a self-hosted deployment, application records are stored in the PostgreSQL database the operator configures. To collect AI answers, selected prompts are processed by the configured collection service and sent to selected AI providers; those providers' data policies apply.
+
+## Is GeoHi lightweight?
+
+GeoHi focuses on AI search visibility rather than bundling unrelated marketing tools. Deployment resource needs depend on workload, database, collection service, and chosen AI providers.
+
+## Product
+
+- Monitor brand visibility for customer questions and search intents.
+- Review AI answers, brand mentions, citations, and changes over time.
+- Compare visibility with competitors and inspect cited source domains.
+- Generate prioritized recommendations and draft an `llms.txt` file for a product site.
+- Self-host the application to keep its records in infrastructure and a database you control.
+- Provider availability can vary by plan and region. Create a GeoHi account to try the hosted service.
+
+## What research informs GEO content recommendations?
+
+A peer-reviewed 2024 study evaluated content strategies including citations and quotations for generative engine visibility. Its findings are experimental and do not guarantee results for any particular site: [Aggarwal et al., Generative Engine Optimization (KDD 2024)](https://arxiv.org/abs/2311.09735).
+
+## Public pages
+
+- [GeoHi homepage](https://geohi.ai/): Product overview and how GeoHi works.
+- [Pricing](https://geohi.ai/pricing): Plans, billing options, and included features.
+- [FAQ](https://geohi.ai/faq): Product, setup, AI provider coverage, and billing answers.
+- [About GeoHi](https://geohi.ai/about): Product scope and editorial standards.
+- [Contact GeoHi](https://geohi.ai/contact): Product questions, privacy requests, and feedback.
+- [Privacy Policy](https://geohi.ai/privacy): How GeoHi handles website and service information.
+- [Terms of Service](https://geohi.ai/terms): Website and service terms.
+- [中文首页](https://geohi.ai/zh/): GeoHi 产品介绍。
+- [价格方案](https://geohi.ai/zh/pricing): 方案、计费周期与功能说明。
+- [常见问题](https://geohi.ai/zh/faq): 产品、设置、AI 服务覆盖及计费说明。
+- [关于 GeoHi](https://geohi.ai/zh/about): 产品范围与内容准则。
+- [联系 GeoHi](https://geohi.ai/zh/contact): 产品咨询、隐私请求与反馈。
+- [隐私政策](https://geohi.ai/zh/privacy): 网站及产品服务的信息处理说明。
+- [服务条款](https://geohi.ai/zh/terms): 网站及产品服务条款。
+
+## Brand facts
+
+- Product name: GeoHi.
+- Website: https://geohi.ai/.
+- Category: AI search visibility and generative engine optimization software.

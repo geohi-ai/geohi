@@ -1,0 +1,251 @@
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -1,4 +1,4 @@
+-export const PROVIDERS = ['chatgpt', 'claude', 'gemini', 'grok', 'perplexity', 'google-ai-overviews'] as const;
++export const PROVIDERS = ['chatgpt', 'claude', 'gemini', 'grok', 'perplexity', 'google-ai-overviews', 'deepseek', 'doubao'] as const;
+ export type Provider = (typeof PROVIDERS)[number];
+ 
+ export interface CaptureRequest {
+--- a/src/providers.ts
++++ b/src/providers.ts
+@@ -5,10 +5,12 @@
+ import * as gemini from './gemini.js';
+ import * as grok from './grok.js';
+ import * as perplexity from './perplexity.js';
++import * as deepseek from './deepseek.js';
++import * as doubao from './doubao.js';
+ 
+ type Adapter = { capture: (request: CaptureRequest) => Promise<any>; model: string; apiKey?: string; endpoint: string };
+ const adapters: Record<Provider, Adapter> = {
+-  chatgpt, claude, gemini, grok, perplexity,
++  chatgpt, claude, gemini, grok, perplexity, deepseek, doubao,
+   'google-ai-overviews': {
+     capture: async (request) => ({ ...request, answer: `[mock:google-ai-overviews] ${request.query}`, citations: [], capturedAt: new Date().toISOString(), mock: true }),
+     model: '', apiKey: process.env.GOOGLE_SEARCH_API_KEY, endpoint: process.env.GOOGLE_AI_OVERVIEWS_ENDPOINT ?? ''
+--- /dev/null
++++ b/src/deepseek.ts
+@@ -0,0 +1,14 @@
++import { config } from './config.js';
++import { extractResponse, mockResponse, postJson, result } from './provider-http.js';
++import type { CaptureRequest } from './types.js';
++import { knowledgeAnalysisBody } from './geo-analysis.js';
++
++export const model = process.env.DEEPSEEK_MODEL ?? 'deepseek-chat';
++export const endpoint = process.env.DEEPSEEK_ENDPOINT ?? 'https://api.deepseek.com/chat/completions';
++export const apiKey = process.env.DEEPSEEK_API_KEY;
++
++export async function capture(request: CaptureRequest) {
++  if (config.MOCK_PROVIDERS || !apiKey || !endpoint) return mockResponse(request);
++  const payload = await postJson(endpoint, { authorization: `Bearer ${apiKey}` }, knowledgeAnalysisBody(model, request.query), 'DeepSeek');
++  return result(request, extractResponse(payload, 'DeepSeek'));
++}
+--- /dev/null
++++ b/src/doubao.ts
+@@ -0,0 +1,14 @@
++import { config } from './config.js';
++import { extractResponse, mockResponse, postJson, result } from './provider-http.js';
++import type { CaptureRequest } from './types.js';
++import { knowledgeAnalysisBody } from './geo-analysis.js';
++
++export const model = process.env.DOUBAO_MODEL ?? 'doubao-seed-1-6-250615';
++export const endpoint = process.env.DOUBAO_ENDPOINT ?? 'https://ark.cn-beijing.volces.com/api/v3/chat/completions';
++export const apiKey = process.env.DOUBAO_API_KEY;
++
++export async function capture(request: CaptureRequest) {
++  if (config.MOCK_PROVIDERS || !apiKey || !endpoint) return mockResponse(request);
++  const payload = await postJson(endpoint, { authorization: `Bearer ${apiKey}` }, knowledgeAnalysisBody(model, request.query), 'Doubao');
++  return result(request, extractResponse(payload, 'Doubao'));
++}
+--- a/src/geo-analysis.ts
++++ b/src/geo-analysis.ts
+@@ -48,3 +48,19 @@
+     ]
+   };
+ }
++
++// These chat-completions APIs do not provide the web_search tool used above.
++// Keep the ingestion schema, but never ask them to fabricate search results.
++export function knowledgeAnalysisBody(model: string, query: string) {
++  return {
++    model,
++    response_format: { type: 'json_object' },
++    messages: [
++      {
++        role: 'system',
++        content: `你是 GEO 分析助手。根据已有知识回答用户问题，本次调用没有联网搜索能力，不得声称已搜索或读取网页，也不得编造来源 URL 或逐字引用。仅整理你有把握的来源信息，不确定时 articles 返回空数组。严格输出以下 JSON Schema 对应的 JSON 对象，不要输出 Markdown 或思考过程：${JSON.stringify(GEO_ANALYSIS_SCHEMA)}`
++      },
++      { role: 'user', content: query }
++    ]
++  };
++}
+--- a/.env.example
++++ b/.env.example
+@@ -30,3 +30,13 @@
+ PERPLEXITY_MODEL=gpt-5.4-search
+ # Optional adapter endpoint for a Search/AI Overviews integration.
+ GOOGLE_AI_OVERVIEWS_ENDPOINT=
++
++# DeepSeek official API (chat completions, no built-in web search).
++DEEPSEEK_ENDPOINT=https://api.deepseek.com/chat/completions
++DEEPSEEK_API_KEY=
++DEEPSEEK_MODEL=deepseek-chat
++# ByteDance Doubao via Volcengine Ark (chat completions).
++# Use a model ID available to your account or an ep-... inference endpoint ID.
++DOUBAO_ENDPOINT=https://ark.cn-beijing.volces.com/api/v3/chat/completions
++DOUBAO_API_KEY=
++DOUBAO_MODEL=doubao-seed-1-6-250615
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # GeoHi Data API
+ 
+-Fastify + PostgreSQL + Redis + BullMQ capture service for ChatGPT, Claude, Gemini, Grok, Perplexity and Google AI Overviews. PostgreSQL is the source of truth; Redis is used for queueing and short-lived cache data.
++Fastify + PostgreSQL + Redis + BullMQ capture service for ChatGPT, Claude, Gemini, Grok, Perplexity, Google AI Overviews, DeepSeek and ByteDance Doubao. PostgreSQL is the source of truth; Redis is used for queueing and short-lived cache data.
+ 
+ ## Run locally
+ 
+@@ -51,7 +51,7 @@
+ library. An empty suggestions array is valid when the existing library already
+ covers the identified opportunities. `existingPrompts` accepts up to 500 items.
+ 
+-Each provider request uses the shared GEO analysis contract: a system prompt, the user query, web-search tooling, and a strict `geohi_search_analysis_response` JSON schema containing `search_query` and `articles`. The OpenAI-compatible adapters (ChatGPT, Grok, and Perplexity) send the `model`, `tools`, `response_format`, and `messages` fields in that shape. Claude and Gemini use their native equivalent fields while keeping the same output schema.
++The search-enabled provider requests use the shared GEO analysis contract: a system prompt, the user query, web-search tooling, and a strict `geohi_search_analysis_response` JSON schema containing `search_query` and `articles`. The OpenAI-compatible adapters (ChatGPT, Grok, and Perplexity) send the `model`, `tools`, `response_format`, and `messages` fields in that shape. Claude and Gemini use their native equivalent fields while keeping the same output schema.
+ 
+ Claude structured responses use an 8192-token output limit by default; set
+ `CLAUDE_MAX_TOKENS` to override it. Captures must parse as JSON and include the
+@@ -307,3 +307,26 @@
+ ## API
+ 
+ `POST /v1/captures` with `{ "provider": "chatgpt", "query": "..." }` returns `202` and a job id. Poll `GET /v1/captures/:id` for `queued`, `active`, `completed` or `failed` and the normalized result. `GET /v1/providers` exposes configured/mock state.
++
++## DeepSeek and ByteDance Doubao
++
++The channel IDs are `deepseek` and `doubao`. Set `MOCK_PROVIDERS=false` and
++configure `DEEPSEEK_API_KEY` and/or `DOUBAO_API_KEY` in the data service's
++`.env.dev` (or the file selected with `ENV_FILE`). Keys stay in geohi-data;
++do not put them in browser/public environment variables.
++
++DeepSeek defaults to `https://api.deepseek.com/chat/completions` with
++`DEEPSEEK_MODEL=deepseek-chat`. Doubao defaults to Volcengine Ark's
++`https://ark.cn-beijing.volces.com/api/v3/chat/completions` with
++`DOUBAO_MODEL=doubao-seed-1-6-250615`. Set `DOUBAO_MODEL` to a model ID enabled
++for your Ark account or your `ep-...` inference endpoint ID. Each provider's
++`*_ENDPOINT` can be overridden with a compatible chat-completions URL.
++Restart the API and worker after changing configuration.
++
++Both adapters use JSON object output and the existing GEO article schema.
++These chat-completions integrations use model knowledge without web-search
++tools; they do not reproduce the DeepSeek/Doubao consumer apps' browsing modes.
++Unknown sources must produce an empty article list. Runs without a citation on
++the project's domain do not qualify as brand mentions under the existing rule.
++As with the existing adapters, mock mode or missing credentials returns a mock
++response. `GET /v1/providers` reports whether each channel is configured.
+--- a/test/providers.test.ts
++++ b/test/providers.test.ts
+@@ -3,7 +3,7 @@
+ 
+ test('provider list is part of the public contract', async () => {
+   const { PROVIDERS } = await import('../src/types.js');
+-  assert.deepEqual(PROVIDERS, ['chatgpt', 'claude', 'gemini', 'grok', 'perplexity', 'google-ai-overviews']);
++  assert.deepEqual(PROVIDERS, ['chatgpt', 'claude', 'gemini', 'grok', 'perplexity', 'google-ai-overviews', 'deepseek', 'doubao']);
+ });
+ 
+ test('mock capture normalizes a response without credentials', async () => {
+@@ -13,3 +13,16 @@
+   assert.equal(result.mock, true);
+   assert.equal(result.answer, '[mock:chatgpt] hello');
+ });
++
++test('new channels are discoverable and support mock collection', async () => {
++  const { capture, providerInfo, providerModel } = await import('../src/providers.js');
++  const info = providerInfo();
++  for (const provider of ['deepseek', 'doubao'] as const) {
++    assert.ok(info[provider]);
++    assert.ok(providerModel(provider));
++    const response = await capture({ provider, query: '品牌分析' });
++    assert.equal(response.provider, provider);
++    assert.equal(response.answer, `[mock:${provider}] 品牌分析`);
++    assert.equal(response.mock, true);
++  }
++});
+--- a/test/collection-schema.test.ts
++++ b/test/collection-schema.test.ts
+@@ -105,3 +105,9 @@
+   assert.equal(ownDomain.runs[0]?.mentioned, true);
+   assert.equal(ownDomain.snapshots[0]?.mentionRate, 100);
+ });
++
++test('project collection accepts DeepSeek and Doubao together', () => {
++  const parsed = collectionSchema.parse({ projectId: 'project-1', providers: ['deepseek', 'doubao'] });
++  assert.deepEqual(parsed.providers, ['deepseek', 'doubao']);
++  assert.equal(collectionSchema.safeParse({ projectId: 'project-1', providers: ['doubao', 'doubao'] }).success, false);
++});
+--- /dev/null
++++ b/test/knowledge-providers.test.ts
+@@ -0,0 +1,66 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++process.env.ENV_FILE = '/nonexistent/geohi-provider-test.env';
++process.env.MOCK_PROVIDERS = 'false';
++process.env.DEEPSEEK_API_KEY = 'test-deepseek-key';
++process.env.DEEPSEEK_ENDPOINT = 'https://deepseek.example.test/chat/completions';
++process.env.DEEPSEEK_MODEL = 'deepseek-test';
++process.env.DOUBAO_API_KEY = 'test-doubao-key';
++process.env.DOUBAO_ENDPOINT = 'https://doubao.example.test/chat/completions';
++process.env.DOUBAO_MODEL = 'ep-test-doubao';
++
++test('DeepSeek and Doubao send authenticated requests and normalize GEO results', async (t) => {
++  const { capture, providerInfo, providerModel } = await import('../src/providers.js');
++  const analysis = {
++    search_query: '品牌分析',
++    articles: [{ rank: 1, title: '品牌介绍', url: 'https://brand.test/about', content: '品牌介绍内容', snippet_summary: '介绍', mentioned_brands: ['品牌'] }]
++  };
++  for (const provider of ['deepseek', 'doubao'] as const) {
++    const prefix = provider.toUpperCase();
++    let calls = 0;
++    const fetchMock = t.mock.method(globalThis, 'fetch', async (input: unknown, init: RequestInit) => {
++      calls++;
++      assert.equal(input, process.env[`${prefix}_ENDPOINT`]);
++      assert.equal(init.method, 'POST');
++      assert.equal((init.headers as Record<string, string>).authorization, `Bearer ${process.env[`${prefix}_API_KEY`]}`);
++      const body = JSON.parse(String(init.body));
++      assert.equal(body.model, process.env[`${prefix}_MODEL`]);
++      assert.equal(body.messages[1].content, '品牌分析');
++      assert.equal(body.response_format.type, 'json_object');
++      assert.equal(body.tools, undefined);
++      assert.match(body.messages[0].content, /没有联网搜索能力/);
++      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(analysis) }, finish_reason: 'stop' }] }));
++    });
++    try {
++      assert.equal(providerInfo()[provider]?.configured, true);
++      assert.equal(providerModel(provider), process.env[`${prefix}_MODEL`]);
++      const response = await capture({ provider, query: '品牌分析' });
++      assert.equal(calls, 1);
++      assert.equal(response.provider, provider);
++      assert.equal(response.mock, false);
++      assert.deepEqual(JSON.parse(response.answer), analysis);
++      assert.deepEqual(response.citations, [{ title: '品牌介绍', url: 'https://brand.test/about' }]);
++    } finally {
++      fetchMock.mock.restore();
++    }
++  }
++});
++
++test('new adapters propagate API errors and reject invalid or truncated GEO output', async (t) => {
++  const { capture } = await import('../src/providers.js');
++  for (const provider of ['deepseek', 'doubao'] as const) {
++    for (const [payload, status, expected] of [
++      [{ error: { message: 'invalid key' } }, 401, /provider returned 401/],
++      [{ choices: [{ message: { content: 'invalid output' } }] }, 200, /invalid GEO JSON/],
++      [{ choices: [{ message: { content: '{}' }, finish_reason: 'length' }] }, 200, /truncated/]
++    ] as const) {
++      const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify(payload), { status }));
++      try {
++        await assert.rejects(() => capture({ provider, query: '品牌分析' }), expected);
++      } finally {
++        fetchMock.mock.restore();
++      }
++    }
++  }
++});

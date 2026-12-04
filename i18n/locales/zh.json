@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "how": "产品功能",
+    "pricing": "价格",
+    "resources": "资源",
+    "signIn": "登录",
+    "start": "免费开始"
+  },
+  "login": {
+    "welcome": "欢迎回来",
+    "create": "创建你的账户",
+    "welcomeHint": "登录 GeoHi 账户。",
+    "createHint": "免费开始追踪你的 AI 可见度。",
+    "google": "使用 Google 继续",
+    "or": "或",
+    "name": "姓名",
+    "email": "工作邮箱",
+    "password": "密码（至少 8 位）",
+    "wait": "请稍候...",
+    "submit": "登录",
+    "registerSubmit": "创建账户",
+    "noAccount": "还没有账户？",
+    "hasAccount": "已经有账户？",
+    "createOne": "立即创建",
+    "signInLink": "登录",
+    "terms": "继续操作即表示你同意 Geohi 的服务条款和隐私政策。"
+  },
+  "language": "语言"
+}

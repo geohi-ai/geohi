@@ -15,35 +15,16 @@ const error = ref('')
 const loading = ref(false)
 const otp = ref('')
 const verificationPending = ref(false)
-const activationCode = ref('')
-const verifiedActivation = ref('')
-const activationRequested = ref(false)
 const inputClass = 'w-full rounded-lg border border-[#dfe4dc] px-4 py-3 text-sm outline-none focus:border-[#568167]'
 const submitClass = 'w-full rounded-lg bg-[#1f5c4d] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60'
 
-const { data: settings, status: settingsStatus, refresh: refreshSettings } = await useAsyncData(
-  'registration-settings',
-  () => mode.value === 'register'
-    ? $fetch('/api/auth/register/settings')
-    : Promise.resolve({ activationRequired: false }),
-  { watch: [mode] }
-)
-const activationPending = computed(() => mode.value === 'register' &&
-  (settings.value?.activationRequired || activationRequested.value) && !verifiedActivation.value)
-
 watch(mode, () => {
   error.value = ''
-  activationRequested.value = false
-  verifiedActivation.value = ''
-  activationCode.value = ''
   verificationPending.value = false
   otp.value = ''
 })
 
-if (route.query.error === 'REGISTRATION_ACTIVATION_REQUIRED') {
-  if (mode.value === 'register') activationRequested.value = true
-  error.value = t(mode.value === 'register' ? 'login.activationInvalid' : 'login.googleActivationRequired')
-} else if (route.query.error) {
+if (route.query.error) {
   error.value = t('ui.unable_to_sign_in')
 }
 
@@ -52,31 +33,10 @@ usePageSeo(() => ({ title: `${t('login.welcome')} | GeoHi`, description: t('logi
 function showError(cause: unknown, fallback: string) {
   const data = (cause as { data?: { data?: { code?: string }; statusMessage?: string } })?.data
   const code = data?.data?.code || (cause as { code?: string })?.code
-  if (code === 'REGISTRATION_ACTIVATION_REQUIRED' && mode.value === 'register') {
-    verificationPending.value = false
-    verifiedActivation.value = ''
-    activationRequested.value = true
-    error.value = t('login.activationInvalid')
-  } else if (code === 'INVALID_REGISTRATION_OTP') {
+  if (code === 'INVALID_REGISTRATION_OTP') {
     error.value = t('login.verificationFailed')
   } else {
     error.value = data?.statusMessage || (cause as { message?: string })?.message || t(fallback)
-  }
-}
-
-async function verifyActivation() {
-  loading.value = true
-  error.value = ''
-  try {
-    await $fetch('/api/auth/register/activation', {
-      method: 'POST',
-      body: { activationCode: activationCode.value }
-    })
-    verifiedActivation.value = activationCode.value
-  } catch (cause) {
-    showError(cause, 'login.activationInvalid')
-  } finally {
-    loading.value = false
   }
 }
 
@@ -86,7 +46,7 @@ async function submit() {
   try {
     if (mode.value === 'register') {
       await $fetch('/api/auth/register/request', {
-        method: 'POST', body: { email: email.value, activationCode: verifiedActivation.value }
+        method: 'POST', body: { email: email.value }
       })
       verificationPending.value = true
       return
@@ -110,7 +70,6 @@ async function verifyEmail() {
       name: normalizedEmail.split('@')[0] || normalizedEmail,
       email: normalizedEmail,
       password: password.value,
-      activationCode: verifiedActivation.value,
       otp: otp.value
     }
     const result = await auth.signUp.email(registration)
@@ -131,8 +90,7 @@ async function google() {
     const result = await auth.signIn.social({
       provider: 'google',
       callbackURL: localePath('/dashboard'),
-      errorCallbackURL: localePath({ path: '/login', query }),
-      additionalData: verifiedActivation.value ? { activationCode: verifiedActivation.value } : undefined
+      errorCallbackURL: localePath({ path: '/login', query })
     })
     if (result.error) throw result.error
   } catch (cause) {
@@ -153,25 +111,10 @@ async function google() {
         <LanguageSwitcher />
       </div>
       <section class="rounded-2xl border border-[#e5e6e1] bg-white p-7 shadow-xl shadow-[#1f5c4d]/5 sm:p-9">
-        <h1 class="text-3xl font-semibold">{{ verificationPending ? t('login.verifyTitle') : activationPending ? t('login.activationTitle') : mode === 'login' ? t('login.welcome') : t('login.create') }}</h1>
-        <p class="mt-2 text-sm text-[#68716f]">{{ verificationPending ? t('login.verificationHint') : activationPending ? t('login.activationHint') : mode === 'login' ? t('login.welcomeHint') : t('login.createHint') }}</p>
+        <h1 class="text-3xl font-semibold">{{ verificationPending ? t('login.verifyTitle') : mode === 'login' ? t('login.welcome') : t('login.create') }}</h1>
+        <p class="mt-2 text-sm text-[#68716f]">{{ verificationPending ? t('login.verificationHint') : mode === 'login' ? t('login.welcomeHint') : t('login.createHint') }}</p>
 
-        <template v-if="mode === 'register' && settingsStatus !== 'success'">
-          <p v-if="settingsStatus === 'error'" role="alert" class="mt-6 text-sm text-[#b45344]">
-            {{ t('login.activationLoadFailed') }}
-            <button type="button" class="ml-1 font-semibold underline" @click="refreshSettings()">{{ t('ui.retry') }}</button>
-          </p>
-          <p v-else role="status" class="mt-6 text-sm text-[#68716f]">{{ t('login.wait') }}</p>
-        </template>
-        <form v-else-if="activationPending" class="mt-6 space-y-4" @submit.prevent="verifyActivation">
-          <label class="block space-y-1 text-sm">
-            <span class="font-medium">{{ t('login.activationCode') }}</span>
-            <input v-model.trim="activationCode" required maxlength="64" autocapitalize="characters" spellcheck="false" :class="inputClass" :disabled="loading" />
-          </label>
-          <p v-if="error" role="alert" class="text-xs text-[#b45344]">{{ error }}</p>
-          <button :disabled="loading" :class="submitClass">{{ loading ? t('login.wait') : t('login.activationContinue') }}</button>
-        </form>
-        <form v-else-if="verificationPending" class="mt-6 space-y-4" @submit.prevent="verifyEmail">
+        <form v-if="verificationPending" class="mt-6 space-y-4" @submit.prevent="verifyEmail">
           <input v-model="otp" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" :aria-label="t('login.verificationCode')" :placeholder="t('login.verificationCode')" :class="[inputClass, 'tracking-[0.35em]']" />
           <p v-if="error" role="alert" class="text-xs text-[#b45344]">{{ error }}</p>
           <button :disabled="loading" :class="submitClass">{{ loading ? t('login.wait') : t('login.verify') }}</button>

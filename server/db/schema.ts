@@ -115,20 +115,6 @@ export const verification = pgTable('verification', {
   updatedAt: timestamp('updated_at').notNull().defaultNow()
 }, (table) => [index('verification_identifier_idx').on(table.identifier), index('verification_expires_at_idx').on(table.expiresAt)])
 
-export const registrationSettings = pgTable('registration_settings', {
-  id: text('id').primaryKey(),
-  activationRequired: boolean('activation_required').notNull().default(false)
-})
-
-export const activationCode = pgTable('activation_code', {
-  id: text('id').primaryKey(),
-  code: text('code').notNull().unique(),
-  description: text('description').notNull().default(''),
-  enabled: boolean('enabled').notNull().default(true),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
-  firstUsedAt: timestamp('first_used_at')
-}, (table) => [index('activation_code_created_idx').on(table.createdAt, table.id)])
-
 export const waitingList = pgTable('waiting_list', {
   id: text('id').primaryKey(), email: text('email').notNull().unique(), consentAt: timestamp('consent_at'), createdAt: timestamp('created_at').notNull().defaultNow()
 })

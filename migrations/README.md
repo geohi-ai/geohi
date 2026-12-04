@@ -4,12 +4,6 @@ The initial migration includes the Better Auth tables (`user`, `session`,
 `account`, and `verification`) followed by the GeoHi brand and GEO data
 tables.
 
-Apply `migrations/0010_registration_activation.sql` to add activation codes and
-the registration setting. The activation requirement defaults to off.
-Apply `migrations/0011_activation_code_usage.sql` to record the first
-successful registration for each activation code. Registrations before
-this migration did not store the code used.
-
 From a PostgreSQL client:
 
 ```sh
@@ -48,3 +42,8 @@ old scheduler and worker before applying this migration. Use the same
 PostgreSQL database so the existing drafts, schedules, and captures are
 available to GeoHi after the upgrade. Start the GeoHi Node server to process
 pending brand collections and scheduled jobs.
+
+Apply `migrations/0014_remove_registration_activation.sql` to remove the
+legacy activation-code and registration-settings tables. This permanently
+deletes the stored codes and their usage history. New databases can skip
+`0010_registration_activation.sql` and `0011_activation_code_usage.sql`.

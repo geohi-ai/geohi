@@ -41,3 +41,10 @@ brands, retain plan cadence on the account, and remove workspace and invitation
 tables.
 Apply `migrations/0012_user_ban.sql` to add the account ban status used by the
 administrator user directory.
+
+Apply `migrations/0013_nuxt_collection_and_drafts.sql` before starting the
+updated GeoHi server. For an upgrade from separate data services, stop the
+old scheduler and worker before applying this migration. Use the same
+PostgreSQL database so the existing drafts, schedules, and captures are
+available to GeoHi after the upgrade. Start the GeoHi Node server to process
+pending brand collections and scheduled jobs.

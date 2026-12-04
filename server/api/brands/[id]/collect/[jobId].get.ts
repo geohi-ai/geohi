@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
   if (!brandId || !jobId) throw createError({ statusCode: 400, statusMessage: 'Brand and collection ids are required' })
   await requireBrandAccess(brandId, user.id)
 
-  const job = getCollectionJob(jobId)
-  if (!job || job.brandId !== brandId) throw createError({ statusCode: 404, statusMessage: 'Collection not found' })
+  const job = await getCollectionJob(brandId, jobId)
+  if (!job) throw createError({ statusCode: 404, statusMessage: 'Collection not found' })
   return job
 })

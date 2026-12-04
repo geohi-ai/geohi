@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import * as schema from '../db/schema'
 
-const pool = new Pool({ connectionString: useRuntimeConfig().databaseUrl })
+export const pool = new Pool({ connectionString: useRuntimeConfig().databaseUrl })
 // pg-pool otherwise only exposes database errors through Better Auth's generic
 // SERVER_ERROR wrapper. Keep the original PostgreSQL diagnostics in server logs.
 pool.on('error', (error) => {

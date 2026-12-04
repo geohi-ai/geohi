@@ -1,3 +1,3 @@
-import { proxyCollectionSchedule } from '../../../../utils/collection-schedule-proxy'
+import { handleCollectionSchedule } from '../../../../utils/collection-schedule-api'
 
-export default defineEventHandler((event) => proxyCollectionSchedule(event, 'GET'))
+export default defineEventHandler((event) => handleCollectionSchedule(event, 'GET'))

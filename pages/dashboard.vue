@@ -553,9 +553,7 @@ async function generateSupplementPrompts() {
     })
     if (!supplementSuggestions.value.length) supplementError.value = t('ui.no_new_supplement_prompts')
   } catch (e: any) {
-    supplementError.value = e?.statusCode === 502 && e?.data?.statusMessage?.includes('does not support supplemental')
-      ? t('ui.supplement_prompts_service_unavailable')
-      : e?.data?.statusMessage || e?.message || t('ui.unable_to_generate_supplement_prompts')
+    supplementError.value = e?.data?.statusMessage || e?.message || t('ui.unable_to_generate_supplement_prompts')
   } finally {
     supplementLoading.value = false
   }

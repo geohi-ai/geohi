@@ -1,42 +1,41 @@
 import { createError, getRouterParam, readBody } from 'h3'
-import { and, eq } from 'drizzle-orm'
-import { prompt } from '../../../db/schema'
-import { db } from '../../../utils/db'
-import { geoDataProxyError } from '../../../utils/geo-data-proxy-error'
+import { ContentOptimizationError, contentOptimizationRequestSchema, generateContentArticle, requireContentProvider } from '../../../data/content-optimization'
+import { getContentContext, saveContentDraft } from '../../../data/content-optimization-store'
 import { requireUser } from '../../../utils/require-user'
 import { requireBrandAccess } from '../../../utils/brand-access'
-import { requestContentGeneration } from '../../../utils/content-generation-request'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
-  const brandId = String(getRouterParam(event, 'id') || '')
+  const brandId = getRouterParam(event, 'id')
   if (!brandId) throw createError({ statusCode: 400, statusMessage: 'Brand id is required' })
-  await requireBrandAccess(brandId, user.id)
+  const { item } = await requireBrandAccess(brandId, user.id)
+  if (!item.isActive) throw createError({ statusCode: 404, statusMessage: 'Active brand not found' })
 
-  const body = await readBody<{ mode?: unknown; promptId?: unknown; content?: unknown; locale?: unknown }>(event)
-  const mode = body?.mode === undefined ? 'prompt' : body.mode
-  if (mode !== 'prompt' && mode !== 'general') throw createError({ statusCode: 400, statusMessage: 'Content optimization mode must be prompt or general' })
-  const promptId = typeof body?.promptId === 'string' ? body.promptId.trim() : ''
-  let selectedPrompt: { id: string; text: string } | undefined
-  if (mode === 'prompt') {
-    if (!promptId) throw createError({ statusCode: 400, statusMessage: 'A GEO prompt is required in prompt mode' })
-    selectedPrompt = (await db.select({ id: prompt.id, text: prompt.text }).from(prompt).where(and(eq(prompt.id, promptId), eq(prompt.brandId, brandId))).limit(1))[0]
-    if (!selectedPrompt) throw createError({ statusCode: 404, statusMessage: 'Prompt not found in this brand' })
+  const parsed = contentOptimizationRequestSchema.safeParse(await readBody(event))
+  if (!parsed.success || [parsed.data.brandId, parsed.data.projectId].some(id => id !== undefined && id !== brandId)) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid content optimization request' })
   }
-  const content = typeof body.content === 'string' ? body.content : ''
-  if (content.length > 100_000) throw createError({ statusCode: 400, statusMessage: 'Article content exceeds the 100,000 character limit' })
-  if (mode === 'general' && !content.trim()) throw createError({ statusCode: 400, statusMessage: 'Article content is required in general mode' })
 
-  const config = useRuntimeConfig()
-  const baseUrl = String(config.geoDataUrl || '').replace(/\/$/, '')
-  const path = String(config.geoDataContentOptimizationPath || '/v1/brands/{brandId}/content-optimization').replace('{brandId}', encodeURIComponent(brandId))
-  if (!baseUrl || !config.serviceToken) throw createError({ statusCode: 503, statusMessage: 'geohi-data content optimization is not configured' })
-
+  const input = { ...parsed.data, locale: parsed.data.locale ?? 'en' as const }
+  const requestId = crypto.randomUUID()
   try {
-    return await requestContentGeneration(`${baseUrl}${path}`, String(config.serviceToken),
-      { brandId, mode, ...(selectedPrompt ? { promptId: selectedPrompt.id, promptText: selectedPrompt.text } : {}), content, locale: typeof body.locale === 'string' ? body.locale : 'en' },
-      Number(config.geoDataContentOptimizationTimeoutMs))
-  } catch (error: any) {
-    throw geoDataProxyError(error, 'Unable to generate a content draft')
+    const context = await getContentContext(brandId, input.promptId)
+    requireContentProvider()
+    const generated = await generateContentArticle(context, input)
+    return await saveContentDraft(brandId, input, generated, input.locale)
+  } catch (error) {
+    console.error('[content optimization]', { brandId, requestId, error })
+    if (error instanceof ContentOptimizationError) {
+      throw createError({
+        statusCode: error.statusCode,
+        statusMessage: error.message,
+        data: { code: error.code, stage: error.stage, outputIssue: error.outputIssue, requestId }
+      })
+    }
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Unable to save or load content draft',
+      data: { code: 'CONTENT_OPTIMIZATION_STORAGE_FAILED', requestId }
+    })
   }
 })

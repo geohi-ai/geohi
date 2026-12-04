@@ -102,102 +102,41 @@ Doubao use separate credentials for search and model calls.
 
 ## Prompt suggestions
 
-Authenticated users can call `GET /api/brands/:id/prompt-suggestions`. The
-Nuxt server checks brand access and proxies to
-`POST /v1/brands/:brandId/prompt-suggestions` on `geohi-data` using the
-server-only `GEOHI_SERVICE_TOKEN` as an `x-api-key`. `geohi-data` analyzes the
-active brand's domain and stored context, then returns site-specific prompt
-suggestions. It requires `MOCK_PROVIDERS=false` and a configured ChatGPT-
-compatible provider. Configure the path with
-`GEOHI_DATA_PROMPT_SUGGESTIONS_PATH` if it differs from the default. Add
-selected results with `POST /api/prompts/bulk`:
+`GET /api/brands/:id/prompt-suggestions` analyzes the active brand's website
+and stored context. `POST /api/brands/:id/prompt-suggestions/supplement` also
+uses up to 500 existing prompts to find gaps in SEO and GEO coverage and
+filters duplicate suggestions. Review the suggestions and save selected
+prompts using `POST /api/prompts/bulk`.
 
-```json
-{
-  "brandId": "brand-id",
-  "prompts": [
-    { "text": "What are the best ...?", "category": "discovery", "intent": "category recommendation" }
-  ]
-}
-```
-
-The dashboard's **AI prompt suggestions** action uses the authenticated
-`POST /api/brands/:id/prompt-suggestions/supplement` proxy. It calls the
-configured geohi-data prompt-suggestions endpoint with `mode: "supplement"`,
-`focus: ["seo", "geo"]`, and the brand's existing prompts so the service can
-return additional site-specific opportunities. Set
-`GEOHI_DATA_PROMPT_SUPPLEMENT_PATH` to a dedicated geohi-data endpoint if needed;
-it defaults to `GEOHI_DATA_PROMPT_SUGGESTIONS_PATH`. Suggestions are shown for
-review and selected prompts are saved to the library as untracked prompts.
+Both endpoints require brand access and a server-side ChatGPT-compatible
+provider with web search enabled. Set `MOCK_PROVIDERS=false` and configure
+`CHATGPT_ENDPOINT`, `CHATGPT_MODEL`, and `CHATGPT_API_KEY` in GeoHi.
 
 ## Content optimization drafts
 
-The authenticated dashboard proxies content optimization to geohi-data using
-`GEOHI_DATA_CONTENT_OPTIMIZATION_PATH` (default:
-`/v1/brands/{brandId}/content-optimization`). The dashboard builds the
-unmentioned-prompt list from GEO runs in the selected brand: a prompt is
-eligible when its latest run or runs across providers are all unmentioned.
-`POST` supports two modes. `prompt` uses a selected brand prompt and the
-current article text; `general` optimizes pasted article text without a GEO
-prompt. Both modes ask geohi-data to generate and persist a draft. The front end
-only manages the editor state and displays progress; it does not call a model
-provider or persist article content locally.
+`POST /api/brands/:id/content-optimization` validates brand access and generates
+and saves a draft using the same ChatGPT-compatible provider. Set
+`CONTENT_OPTIMIZATION_TIMEOUT_MS` to control the timeout for each model call.
 
-The article editor has an independent language selector, initially set to the UI
-language. It supports Simplified Chinese (`zh`), Traditional Chinese (`zh-TW`),
-English (`en`), Japanese (`ja`), Korean (`ko`), German (`de`), French (`fr`),
-Spanish (`es`), Portuguese (`pt`), and Arabic (`ar`). The selected value is sent
-as `locale` for generation and rewriting, regardless of the UI or prompt language.
-geohi-data uses it in its research and writing instructions and saves it with the
-draft. Opening a saved draft restores its supported language in the editor.
+In `prompt` mode, send a brand `promptId` with GEO results whose latest runs
+are all unmentioned. Article `content` is optional in this mode. In `general`
+mode, send the article `content`. Both modes accept up to 100,000 characters
+and support selecting an article `locale` in the editor.
 
-The prompt-mode request forwarded to geohi-data is:
+`GET /api/brands/:id/content-optimization` returns drafts using `page`,
+`pageSize`, and an optional `locale` filter. Use
+`PATCH /api/brands/:id/content-optimization/:draftId` with `{ "content": "..." }`
+to save edits. Use `DELETE` on the same path to delete the draft.
 
-```json
-{
-  "brandId": "brand-id",
-  "mode": "prompt",
-  "promptId": "existing-brand-prompt-id",
-  "promptText": "How can teams ...?",
-  "content": "Optional existing article text to improve",
-  "locale": "zh"
-}
-```
+## Scheduled collection
 
-For general optimization, `mode` is `general` and the request omits `promptId`
-and `promptText`:
+Manage schedules at `/api/brands/:id/collection-schedules`. `GET` lists
+schedules, `POST` creates a schedule, and `PATCH /:scheduleId` sets
+`{ "enabled": true }` or `{ "enabled": false }`. Use `DELETE /:scheduleId` to
+remove a schedule. The server derives its frequency from the brand owner's plan.
+Schedules use IANA time zones and can collect tracked prompts or all prompts.
 
-```json
-{
-  "brandId": "brand-id",
-  "mode": "general",
-  "content": "Article text to revise",
-  "locale": "zh"
-}
-```
-
-The proxy checks brand membership, verifies the prompt belongs to the brand
-in `prompt` mode, requires article text in `general` mode, and limits article
-input to 100,000 characters. `POST` returns a saved draft as
-`{ "draft": { "id": "draft-id", "promptId": "...", "content": "...", "createdAt": "..." } }`
-or the draft object itself. General-mode drafts may have a null or omitted
-`promptId`; geohi-data should return a displayable `promptText` such as
-`General content optimization`. `GET` returns `{ "drafts": [...] }`.
-
-After users edit generated content, the dashboard calls
-`PATCH /v1/brands/{brandId}/content-optimization/{draftId}` with
-`{ "brandId": "brand-id", "content": "Revised article" }` to persist it.
-After confirmation, deleting a saved draft calls
-`DELETE /v1/brands/{brandId}/content-optimization/{draftId}` with no body.
-The data service must support this endpoint and permanently delete the draft
-within the specified brand. A successful response may be empty (204).
-The front-end routes are `GET` and `POST /api/brands/:id/content-optimization`
-and `PATCH` and `DELETE /api/brands/:id/content-optimization/:draftId`. All geohi-data
-calls use the service `X-Api-Key`.
-
-Generation POSTs use a dedicated Node HTTP request with a 21-minute absolute
-deadline, allowing up to four 5-minute model calls plus persistence time without
-Node fetch's response-header timeout. Override the deadline with
-`NUXT_GEO_DATA_CONTENT_OPTIMIZATION_TIMEOUT_MS` (milliseconds) if the data service
-uses different model timeouts. Generation requests are never automatically
-retried, since the service may save a draft even if the response connection fails.
+The GeoHi Node server checks for due schedules and pending jobs about every
+15 seconds while idle. After downtime it queues one collection per overdue
+schedule and advances each schedule to its next future run. Manual and
+scheduled collections share the same PostgreSQL queue.

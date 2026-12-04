@@ -37,11 +37,6 @@ export default defineNuxtConfig({
     databaseUrl: process.env.DATABASE_URL,
     serviceToken: process.env.GEOHI_SERVICE_TOKEN,
     enabledChannels: process.env.GEOHI_ENABLED_CHANNELS || '',
-    geoDataUrl: process.env.GEOHI_DATA_URL || 'http://localhost:4000',
-    geoDataPromptSuggestionsPath: process.env.GEOHI_DATA_PROMPT_SUGGESTIONS_PATH || '/v1/projects/{brandId}/prompt-suggestions',
-    geoDataPromptSupplementPath: process.env.GEOHI_DATA_PROMPT_SUPPLEMENT_PATH || process.env.GEOHI_DATA_PROMPT_SUGGESTIONS_PATH || '/v1/projects/{brandId}/prompt-suggestions',
-    geoDataContentOptimizationPath: process.env.GEOHI_DATA_CONTENT_OPTIMIZATION_PATH || '/v1/projects/{brandId}/content-optimization',
-    geoDataContentOptimizationTimeoutMs: 1_260_000,
     googleClientId: process.env.GOOGLE_CLIENT_ID,
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
     smtpHost: process.env.SMTP_HOST,
@@ -59,13 +54,13 @@ export default defineNuxtConfig({
       siteUrl,
       plausibleScriptUrl: '',
       plausibleDomain: '',
-      contactEmail: process.env.NUXT_PUBLIC_CONTACT_EMAIL || 'c2500338766@icloud.com',
-      geoHiSameAs: process.env.NUXT_PUBLIC_GEO_HI_SAME_AS || 'https://github.com/geohi-ai',
+      contactEmail: process.env.NUXT_PUBLIC_CONTACT_EMAIL || 'support@geohi.ai',
+      geoHiSameAs: process.env.NUXT_PUBLIC_GEO_HI_SAME_AS || 'https://github.com/geohi-ai/geohi',
       socialImage: process.env.NUXT_PUBLIC_SOCIAL_IMAGE || '',
       socialLinks: {
         discord: process.env.NUXT_PUBLIC_DISCORD_URL || 'https://discord.gg/geohi',
         telegram: process.env.NUXT_PUBLIC_TELEGRAM_URL || 'https://t.me/geohi',
-        github: process.env.NUXT_PUBLIC_GITHUB_URL || 'https://github.com/geohi-ai'
+        github: process.env.NUXT_PUBLIC_GITHUB_URL || 'https://github.com/geohi-ai/geohi'
       },
       allowSignup
     }

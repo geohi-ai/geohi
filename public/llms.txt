@@ -27,7 +27,7 @@ GeoHi focuses on AI search visibility rather than bundling unrelated marketing t
 - Compare visibility with competitors and inspect cited source domains.
 - Generate prioritized recommendations and draft an `llms.txt` file for a product site.
 - Self-host the application to keep its records in infrastructure and a database you control.
-- Provider availability can vary by plan and region. Create a GeoHi account to try the hosted service.
+- Provider availability can vary by region. Create a GeoHi account to try the hosted service.
 
 ## What research informs GEO content recommendations?
 
@@ -36,14 +36,12 @@ A peer-reviewed 2024 study evaluated content strategies including citations and 
 ## Public pages
 
 - [GeoHi homepage](https://geohi.ai/): Product overview and how GeoHi works.
-- [Pricing](https://geohi.ai/pricing): Plans, billing options, and included features.
 - [FAQ](https://geohi.ai/faq): Product, setup, AI provider coverage, and billing answers.
 - [About GeoHi](https://geohi.ai/about): Product scope and editorial standards.
 - [Contact GeoHi](https://geohi.ai/contact): Product questions, privacy requests, and feedback.
 - [Privacy Policy](https://geohi.ai/privacy): How GeoHi handles website and service information.
 - [Terms of Service](https://geohi.ai/terms): Website and service terms.
 - [中文首页](https://geohi.ai/zh/): GeoHi 产品介绍。
-- [价格方案](https://geohi.ai/zh/pricing): 方案、计费周期与功能说明。
 - [常见问题](https://geohi.ai/zh/faq): 产品、设置、AI 服务覆盖及计费说明。
 - [关于 GeoHi](https://geohi.ai/zh/about): 产品范围与内容准则。
 - [联系 GeoHi](https://geohi.ai/zh/contact): 产品咨询、隐私请求与反馈。

@@ -21,7 +21,6 @@ const currentYear = new Date().getFullYear()
       <nav :aria-label="$t('common.footerNavigation')" class="flex flex-wrap gap-x-5 gap-y-2 text-xs">
         <NuxtLinkLocale to="/about" class="hover:text-[#1f5c4d]">{{ $t('nav.about') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/contact" class="hover:text-[#1f5c4d]">{{ $t('nav.contact') }}</NuxtLinkLocale>
-        <NuxtLinkLocale to="/pricing" class="hover:text-[#1f5c4d]">{{ $t('nav.pricing') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/faq" class="hover:text-[#1f5c4d]">{{ $t('common.faq') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/privacy" class="hover:text-[#1f5c4d]">{{ $t('common.privacy') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/terms" class="hover:text-[#1f5c4d]">{{ $t('common.terms') }}</NuxtLinkLocale>

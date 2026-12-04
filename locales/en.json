@@ -30,7 +30,6 @@
   },
   "nav": {
     "how": "How it works",
-    "pricing": "Pricing",
     "resources": "Resources",
     "signIn": "Sign in",
     "start": "Get started",
@@ -69,8 +68,6 @@
   "seo": {
     "homeTitle": "Open-Source GEO & AI Search Visibility - GeoHi",
     "homeKeywords": "GEO software, open-source GEO, AI visibility, AI search tracking, brand monitoring, AI citations",
-    "pricingTitle": "GEO Monitoring Plans and Pricing | GeoHi",
-    "pricingKeywords": "GEO software pricing, AI visibility platform pricing, AI search monitoring plans, generative engine optimization tools, brand monitoring software",
     "faqTitle": "GEO & AI Search Monitoring FAQ - GeoHi",
     "faqKeywords": "what is GEO, open-source GEO, self-hosted GEO, private deployment, local data control, lightweight GEO, generative engine optimization, AI search visibility tracking, ChatGPT brand monitoring, AI citations, llms.txt"
   },
@@ -293,97 +290,6 @@
       }
     ]
   },
-  "pricing": {
-    "eyebrow": "Pricing",
-    "title": "A clear path to better AI visibility.",
-    "description": "Start with the free experience. Paid plans and prices shown are planned and may change.",
-    "billingPeriod": "Billing period",
-    "monthly": "Monthly",
-    "flexible": "Flexible",
-    "annual": "Annual",
-    "save20": "Save 20%",
-    "annualNote": "Planned annual billing saves 20% compared with monthly and includes expanded usage.",
-    "trialNote": "Paid subscriptions are not yet available for purchase.",
-    "startHere": "Start here",
-    "freeExperience": "Free experience",
-    "freeDescription": "See your baseline AI visibility before choosing a subscription.",
-    "free": "Free",
-    "startFree": "Start for free",
-    "mostPopular": "Most popular",
-    "perMonth": "/ month",
-    "choose": "Ask about {plan}",
-    "enterprise": "Enterprise",
-    "custom": "Custom",
-    "enterpriseDescription": "A GEO program built around your business and procurement needs.",
-    "letsTalk": "Let’s talk",
-    "questions": "Have questions?",
-    "faqDescription": "Explore setup, billing, data coverage, and GEO best practices in our FAQ.",
-    "readFaq": "Read the FAQ",
-    "freeFeatures": [
-      "1 brand",
-      "50 tracked prompts",
-      "Monthly visibility snapshot",
-      "Basic action recommendations"
-    ],
-    "plans": [
-      {
-        "description": "For teams building their first AI visibility program.",
-        "features": [
-          "1 brand",
-          "250 tracked prompts",
-          "Weekly visibility snapshots",
-          "Citation monitoring",
-          "Action recommendations"
-        ],
-        "annualFeatures": [
-          "1 brand",
-          "500 tracked prompts",
-          "Daily visibility snapshots",
-          "Citation monitoring",
-          "Annual strategy review"
-        ]
-      },
-      {
-        "description": "For marketing teams ready to make visibility a channel.",
-        "features": [
-          "5 brands",
-          "2,000 tracked prompts",
-          "Daily visibility snapshots",
-          "Prompt and citation exports",
-          "Slack alerts"
-        ],
-        "annualFeatures": [
-          "5 brands",
-          "4,000 tracked prompts",
-          "Daily visibility snapshots",
-          "Priority exports",
-          "Slack alerts"
-        ]
-      },
-      {
-        "description": "For agencies and brands managing search at scale.",
-        "features": [
-          "Unlimited brands",
-          "10,000 tracked prompts",
-          "Custom reporting",
-          "API access",
-          "Dedicated success support"
-        ],
-        "annualFeatures": [
-          "Unlimited brands",
-          "20,000 tracked prompts",
-          "Custom reporting",
-          "API access",
-          "Quarterly strategy workshops"
-        ]
-      }
-    ],
-    "enterpriseFeatures": [
-      "Custom data coverage",
-      "SSO and procurement support",
-      "Custom reporting and success plan"
-    ]
-  },
   "dashboard": {
     "nav": [
       "Overview",
@@ -432,7 +338,7 @@
           },
           {
             "q": "Which AI search engines does Geohi support?",
-            "a": "GeoHi is being built to monitor ChatGPT, Perplexity, Claude, Gemini, and other providers. Availability may vary by plan and region."
+            "a": "GeoHi supports multiple AI providers. Availability may vary by deployment."
           },
           {
             "q": "What is a tracked prompt?",
@@ -444,15 +350,7 @@
           },
           {
             "q": "Can I use GeoHi now? Is there a free trial?",
-            "a": "You can create a GeoHi account and start with the free experience. See the pricing page for what it includes."
-          },
-          {
-            "q": "What is the difference between monthly and annual billing?",
-            "a": "The pricing page shows planned monthly and annual options. Pricing and included usage may change. Paid subscriptions are not yet available for purchase."
-          },
-          {
-            "q": "Do you offer enterprise plans?",
-            "a": "Enterprise options are planned. Contact the GeoHi team to discuss your requirements."
+            "a": "Create a GeoHi account to start using the product."
           }
         ]
       },

@@ -30,7 +30,6 @@
   },
   "nav": {
     "how": "产品功能",
-    "pricing": "价格",
     "resources": "资源",
     "signIn": "登录",
     "start": "开始使用",
@@ -69,8 +68,6 @@
   "seo": {
     "homeTitle": "开源GEO优化平台｜支持自托管与私有化部署 - GeoHi",
     "homeKeywords": "GEO优化,开源GEO工具,自托管AI可见度,私有化部署,本地数据控制,轻量化GEO软件,生成式引擎优化,AI搜索优化,AI品牌可见度,AI品牌监测,ChatGPT品牌监测,AI答案引用,竞品监测,llms.txt",
-    "pricingTitle": "GEO 监测价格方案｜GeoHi",
-    "pricingKeywords": "GEO优化价格,AI搜索监测平台,AI品牌可见度工具,GEO软件,生成式引擎优化工具,ChatGPT品牌监测,AI引用追踪,竞品监测",
     "faqTitle": "GEO优化与AI搜索监测常见问题 - GeoHi",
     "faqKeywords": "GEO是什么,开源GEO平台,自托管GEO,私有化部署,本地数据控制,轻量化GEO工具,生成式引擎优化,AI搜索优化,AI品牌可见度,AI搜索监测,ChatGPT品牌监测,AI引用追踪,llms.txt"
   },
@@ -293,97 +290,6 @@
       }
     ]
   },
-  "pricing": {
-    "eyebrow": "价格方案",
-    "title": "循序提升 AI 搜索能见度。",
-    "description": "你可以先免费体验。页面展示的付费方案和价格为计划内容，正式上线会调整。",
-    "billingPeriod": "计费周期",
-    "monthly": "按月",
-    "flexible": "灵活选择",
-    "annual": "按年",
-    "save20": "省 20%",
-    "annualNote": "计划中的年付方案比月付优惠 20%，并提供更多使用额度。",
-    "trialNote": "付费订阅暂未开放购买。",
-    "startHere": "从这里开始",
-    "freeExperience": "免费体验",
-    "freeDescription": "选择订阅方案前，先查看你的 AI 能见度基准。",
-    "free": "免费",
-    "startFree": "免费开始",
-    "mostPopular": "最受欢迎",
-    "perMonth": "/ 月",
-    "choose": "咨询 {plan} 方案",
-    "enterprise": "企业版",
-    "custom": "定制方案",
-    "enterpriseDescription": "根据你的业务与采购需求，定制 GEO 方案。",
-    "letsTalk": "欢迎洽谈",
-    "questions": "还有疑问？",
-    "faqDescription": "在常见问题中了解设置、计费、数据覆盖范围和 GEO 实践建议。",
-    "readFaq": "查看常见问题",
-    "freeFeatures": [
-      "1 个品牌",
-      "50 条已追踪提示词",
-      "每月能见度快照",
-      "基础行动建议"
-    ],
-    "plans": [
-      {
-        "description": "适合刚开始建立 AI 能见度体系的团队。",
-        "features": [
-          "1 个品牌",
-          "250 条已追踪提示词",
-          "每周能见度快照",
-          "引用监测",
-          "行动建议"
-        ],
-        "annualFeatures": [
-          "1 个品牌",
-          "500 条已追踪提示词",
-          "每日能见度快照",
-          "引用监测",
-          "年度策略回顾"
-        ]
-      },
-      {
-        "description": "适合希望将能见度打造为营销渠道的团队。",
-        "features": [
-          "5 个品牌",
-          "2,000 条已追踪提示词",
-          "每日能见度快照",
-          "提示词与引用数据导出",
-          "Slack 提醒"
-        ],
-        "annualFeatures": [
-          "5 个品牌",
-          "4,000 条已追踪提示词",
-          "每日能见度快照",
-          "优先数据导出",
-          "Slack 提醒"
-        ]
-      },
-      {
-        "description": "适合大规模管理搜索业务的代理商与品牌。",
-        "features": [
-          "不限品牌数",
-          "10,000 条已追踪提示词",
-          "自定义报告",
-          "API 访问",
-          "专属成功支持"
-        ],
-        "annualFeatures": [
-          "不限品牌数",
-          "20,000 条已追踪提示词",
-          "自定义报告",
-          "API 访问",
-          "季度策略研讨会"
-        ]
-      }
-    ],
-    "enterpriseFeatures": [
-      "定制数据覆盖范围",
-      "SSO 与采购支持",
-      "定制报告与成功计划"
-    ]
-  },
   "dashboard": {
     "nav": [
       "总览",
@@ -432,7 +338,7 @@
           },
           {
             "q": "Geohi 支持哪些 AI 搜索引擎？",
-            "a": "GeoHi 正在开发 ChatGPT、Perplexity、Claude、Gemini 等服务的监测能力。可用服务可能因方案和地区而异。"
+            "a": "GeoHi 支持多种 AI 服务。具体可用服务可能因部署配置而异。"
           },
           {
             "q": "什么是已追踪提示词？",
@@ -444,15 +350,7 @@
           },
           {
             "q": "GeoHi 现在可以使用吗？会提供免费试用吗？",
-            "a": "你可以创建 GeoHi 账户并开始免费体验。体验内容请参阅价格页面。"
-          },
-          {
-            "q": "按月和按年计费有什么区别？",
-            "a": "价格页面展示的是计划中的月付和年付方案。价格和使用额度可能调整，付费订阅暂未开放购买。"
-          },
-          {
-            "q": "是否提供企业方案？",
-            "a": "企业方案正在规划中。欢迎联系 GeoHi 团队讨论你的需求。"
+            "a": "创建 GeoHi 账户即可开始使用。"
           }
         ]
       },

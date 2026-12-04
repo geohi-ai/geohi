@@ -26,7 +26,6 @@ function closeMenu() {
 
       <div class="hidden items-center gap-4 text-sm text-[#68716f] lg:gap-7 md:flex">
         <NuxtLinkLocale to="/#how">{{ $t('nav.how') }}</NuxtLinkLocale>
-        <NuxtLinkLocale to="/pricing">{{ $t('nav.pricing') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/about">{{ $t('nav.about') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/faq">{{ $t('common.faq') }}</NuxtLinkLocale>
         <NuxtLinkLocale to="/contact">{{ $t('nav.contact') }}</NuxtLinkLocale>
@@ -57,7 +56,6 @@ function closeMenu() {
     <div v-if="menuOpen" class="border-t border-[#e5e6e1] px-6 py-5 text-sm md:hidden">
       <div class="mx-auto max-w-7xl space-y-3">
         <NuxtLinkLocale class="block" to="/#how" @click="closeMenu">{{ $t('nav.how') }}</NuxtLinkLocale>
-        <NuxtLinkLocale class="block" to="/pricing" @click="closeMenu">{{ $t('nav.pricing') }}</NuxtLinkLocale>
         <NuxtLinkLocale class="block" to="/about" @click="closeMenu">{{ $t('nav.about') }}</NuxtLinkLocale>
         <NuxtLinkLocale class="block" to="/faq" @click="closeMenu">{{ $t('common.faq') }}</NuxtLinkLocale>
         <NuxtLinkLocale class="block" to="/contact" @click="closeMenu">{{ $t('nav.contact') }}</NuxtLinkLocale>

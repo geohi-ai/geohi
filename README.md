@@ -198,8 +198,11 @@ Support us on all other platforms :pray_tone3:
 Give us a star and commit issue GitHub
 
 Discord - https://discord.com/invite/qjkwWgy82V
+
 Telegram chat group - https://t.me/+p75LFPrzFT41NTNl
+
 Follow us on X - https://x.com/geohi_ai
+
 Follow creator on X - https://x.com/PennyJoly
 
 ## License

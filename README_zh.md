@@ -119,8 +119,11 @@ npm run schema:export
 欢迎在 GitHub 上为我们点亮星标 (Star) 并提交问题 (Issue)
 
 Discord - https://discord.com/invite/qjkwWgy82V
+
 Telegram 对接群 - https://t.me/+p75LFPrzFT41NTNl
+
 在 X 上关注我们 - https://x.com/geohi_ai
+
 在 X 上关注创作者 - https://x.com/PennyJoly
 
 ### 许可证

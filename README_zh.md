@@ -67,15 +67,13 @@ NUXT_PUBLIC_SITE_URL=http://localhost:3004
 
 设置 `MOCK_PROVIDERS=true` 可用模拟回答试跑采集。真实采集时，将其设为 `false`，并配置所选渠道的凭据。提示词建议和内容草稿需要支持联网搜索的 ChatGPT 兼容服务。注册账号需要为邮箱验证码配置 SMTP，或配置 Google OAuth。 [环境变量模板](.env.example)
 
-先创建一个空的 PostgreSQL 数据库，在终端中将 `DATABASE_URL` 设为与 `.env.dev` 相同的连接字符串，然后按文件名顺序执行迁移。
+先创建一个空的 PostgreSQL 数据库，再在终端中将 `DATABASE_URL` 设为使用 `postgres` 角色连接该数据库的连接字符串。导入脚本会将创建的表归属给该角色。
 
 ```bash
-for migration in migrations/[0-9]*.sql; do
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration" || break
-done
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f migrations/geohi-opensource.sql
 ```
 
-升级已有数据库时，只执行尚未应用的迁移。 [数据库迁移说明](migrations/README.md)
+此脚本包含 `DROP TABLE` 语句，仅用于初始化空数据库。如果 GeoHi 使用单独的数据库角色连接，请授予该角色访问应用表的权限。
 
 启动开发服务。
 
@@ -92,6 +90,32 @@ npm run dev -- --port 3004
 ```bash
 npm run build
 node .output/server/index.mjs
+```
+
+#### 使用 PM2 部署
+
+在项目根目录创建生产环境配置文件。
+
+```bash
+cp .env.example .env.production
+```
+
+将 `DATABASE_URL` 指向已初始化的数据库，生成 `BETTER_AUTH_SECRET`，并将 `BETTER_AUTH_URL` 和 `NUXT_PUBLIC_SITE_URL` 设为对外使用的 HTTPS 站点地址。按需配置采集服务和登录凭据。如果反向代理与 GeoHi 部署在同一台主机上，可在 `.env.production` 中添加 `NITRO_HOST=127.0.0.1` 和 `NITRO_PORT=3004`，再将请求转发到 `http://127.0.0.1:3004`。
+
+```bash
+npm install -g pm2
+npm run build -- --dotenv .env.production
+pm2 start .output/server/index.mjs --name geohi --node-args="--env-file=.env.production"
+pm2 status geohi
+pm2 logs geohi --lines 50 --nostream
+```
+
+在支持开机自启的系统上，以部署用户运行 `pm2 startup`，按 PM2 输出的提示执行命令，再以同一部署用户运行 `pm2 save`。服务器重启后，PM2 会恢复 GeoHi 进程。
+
+更新代码或 `.env.production` 后，在项目根目录重新构建并重启。
+
+```bash
+npm run build -- --dotenv .env.production && pm2 restart geohi
 ```
 
 ### 外部采集服务

@@ -97,17 +97,15 @@ NUXT_PUBLIC_SITE_URL=http://localhost:3004
 
 Set `MOCK_PROVIDERS=true` to try collection with mock answers. For live collection, set `MOCK_PROVIDERS=false` and provide credentials for the channels you want to use. Prompt suggestions and content drafts require a live ChatGPT-compatible provider with web search enabled. To create an account, configure SMTP for email verification or configure Google OAuth. [Environment reference](.env.example)
 
-### 3. Apply database migrations
+### 3. Initialize the database
 
-Create an empty PostgreSQL database first. Set `DATABASE_URL` in your shell to the same connection string as in `.env.dev`, then apply the migrations in filename order.
+Create an empty PostgreSQL database. Set `DATABASE_URL` in your shell to a connection string for that database using the `postgres` role, which owns the tables created by the schema dump.
 
 ```bash
-for migration in migrations/[0-9]*.sql; do
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration" || break
-done
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f migrations/geohi-opensource.sql
 ```
 
-For an existing database, apply only pending migrations. [Migration notes](migrations/README.md)
+Import the schema only into an empty database. The dump contains `DROP TABLE` statements. If GeoHi connects as a separate role, grant that role access to the application tables.
 
 ### 4. Start the development server
 
@@ -127,6 +125,32 @@ node .output/server/index.mjs
 ```
 
 Keep the Node server running to process pending jobs and scheduled collections.
+
+### Deploy with PM2
+
+From the project root, create a production environment file.
+
+```bash
+cp .env.example .env.production
+```
+
+Set `DATABASE_URL` to your initialized database, generate a `BETTER_AUTH_SECRET`, and set `BETTER_AUTH_URL` and `NUXT_PUBLIC_SITE_URL` to your public HTTPS origin. Configure your provider and sign-in credentials as needed. If a reverse proxy runs on the same host, add `NITRO_HOST=127.0.0.1` and `NITRO_PORT=3004` to `.env.production`, then proxy requests to `http://127.0.0.1:3004`.
+
+```bash
+npm install -g pm2
+npm run build -- --dotenv .env.production
+pm2 start .output/server/index.mjs --name geohi --node-args="--env-file=.env.production"
+pm2 status geohi
+pm2 logs geohi --lines 50 --nostream
+```
+
+On a supported system, run `pm2 startup` as the deployment user and follow the command PM2 prints. Run `pm2 save` as that same user so PM2 restores GeoHi after a reboot.
+
+After updating the code or `.env.production`, rebuild and restart from the project root.
+
+```bash
+npm run build -- --dotenv .env.production && pm2 restart geohi
+```
 
 ## Configuration
 

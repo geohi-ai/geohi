@@ -126,6 +126,27 @@ node .output/server/index.mjs
 
 Keep the Node server running to process pending jobs and scheduled collections.
 
+### Deploy with Docker Compose
+
+Install Docker with Compose v2. From the project root, copy the environment template.
+
+```bash
+cp .env.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+In `.env`, use one generated value for `POSTGRES_PASSWORD` and the other for `BETTER_AUTH_SECRET`. Set both `BETTER_AUTH_URL` and `NUXT_PUBLIC_SITE_URL` to `http://localhost:3004` for local use, or to your public HTTPS origin for production. Compose builds the connection string for its PostgreSQL service from `POSTGRES_PASSWORD`. Configure SMTP or Google OAuth for sign-in and set `MOCK_PROVIDERS=true` to try collection without provider keys.
+
+```bash
+docker compose up -d --build --wait
+docker compose logs -f app
+```
+
+GeoHi listens on `http://localhost:3004` on the Docker host. For public access, point a reverse proxy on that host at `http://127.0.0.1:3004`.
+
+PostgreSQL imports the schema when it first creates the database in the `postgres-data` volume. Use `docker compose down` to stop the stack and keep its data. Run `docker compose up -d --build --wait` again after updating the code or configuration. The initialization script runs only on a fresh volume.
+
 ### Deploy with PM2
 
 From the project root, create a production environment file.

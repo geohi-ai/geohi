@@ -92,6 +92,27 @@ npm run build
 node .output/server/index.mjs
 ```
 
+#### 使用 Docker Compose 部署
+
+安装 Docker 和 Compose v2，然后在项目根目录复制环境变量模板。
+
+```bash
+cp .env.example .env
+openssl rand -hex 32
+openssl rand -hex 32
+```
+
+在 `.env` 中，将两次生成的随机值分别填入 `POSTGRES_PASSWORD` 和 `BETTER_AUTH_SECRET`。本机使用时，将 `BETTER_AUTH_URL` 和 `NUXT_PUBLIC_SITE_URL` 都设为 `http://localhost:3004`。正式部署时，将两者设为对外访问的 HTTPS 站点地址。Compose 会根据 `POSTGRES_PASSWORD` 生成连接自带 PostgreSQL 服务的连接串。按需配置 SMTP 或 Google OAuth 以便注册登录，也可设置 `MOCK_PROVIDERS=true`，无需服务商密钥即可试跑采集。
+
+```bash
+docker compose up -d --build --wait
+docker compose logs -f app
+```
+
+启动后，在 Docker 宿主机访问 `http://localhost:3004`。对外提供服务时，可在宿主机上将 HTTPS 反向代理转发到 `http://127.0.0.1:3004`。
+
+PostgreSQL 首次在 `postgres-data` 卷中创建数据库时会自动导入表结构。执行 `docker compose down` 可停止服务并保留数据。更新代码或配置后，再次运行 `docker compose up -d --build --wait`。初始化脚本只在首次创建数据库时执行。
+
 #### 使用 PM2 部署
 
 在项目根目录创建生产环境配置文件。

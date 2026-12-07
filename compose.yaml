@@ -1,0 +1,66 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3004:3000"
+    env_file: .env
+    environment:
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: "3000"
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3004}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-http://localhost:3004}
+      NUXT_PUBLIC_I18N_BASE_URL: ${NUXT_PUBLIC_SITE_URL:-http://localhost:3004}
+      # Use Nuxt's runtime names so deployment values stay out of the image.
+      NUXT_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/geohi
+      NUXT_BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      NUXT_SERVICE_TOKEN: ${GEOHI_SERVICE_TOKEN:-}
+      NUXT_ENABLED_CHANNELS: ${GEOHI_ENABLED_CHANNELS:-}
+      NUXT_ADMIN_EMAILS: ${GEOHI_ADMIN_EMAILS:-}
+      NUXT_ALLOW_SIGNUP: ${GEOHI_ALLOW_SIGNUP:-true}
+      NUXT_PUBLIC_ALLOW_SIGNUP: ${GEOHI_ALLOW_SIGNUP:-true}
+      NUXT_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      NUXT_GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      NUXT_SMTP_HOST: ${SMTP_HOST:-}
+      NUXT_SMTP_PORT: ${SMTP_PORT:-465}
+      NUXT_SMTP_USERNAME: ${SMTP_USERNAME:-}
+      NUXT_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      NUXT_SMTP_FROM: ${SMTP_FROM:-}
+      NUXT_SMTP_SECURE: ${SMTP_SECURE:-true}
+      NUXT_SMTP_NAME: ${SMTP_NAME:-geohi.ai}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/', { redirect: 'manual' }).then(response => { process.exit(response.status < 400 ? 0 : 1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  db:
+    image: postgres:15-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: geohi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/01-geohi.sql:ro
+      - ./migrations/geohi-opensource.sql:/opt/geohi/geohi-opensource.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h 127.0.0.1
+          -U postgres -d geohi -v ON_ERROR_STOP=1
+          -c 'SELECT 1 FROM public.collection_schedule LIMIT 0'
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  postgres-data:
